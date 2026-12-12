@@ -174,8 +174,36 @@ jobs:
             echo "No APKs found to scan." >&2
             exit 1
           fi
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          analyzer=""
+          for candidate in "$sdk_root/cmdline-tools/latest/bin/apkanalyzer" "$sdk_root"/cmdline-tools/*/bin/apkanalyzer; do
+            if [ -x "$candidate" ]; then
+              analyzer="$candidate"
+              break
+            fi
+          done
+          if [ -z "$analyzer" ]; then
+            echo "Android SDK apkanalyzer not found in $sdk_root/cmdline-tools." >&2
+            exit 1
+          fi
+          signer_candidates=("$sdk_root"/build-tools/*/apksigner)
+          signer=""
+          if [ "${#signer_candidates[@]}" -gt 0 ]; then
+            while IFS= read -r candidate; do
+              if [ -x "$candidate" ]; then
+                signer="$candidate"
+                break
+              fi
+            done < <(printf '%s\n' "${signer_candidates[@]}" | sort -Vr)
+          fi
+          if [ -z "$signer" ]; then
+            echo "Android SDK apksigner not found in $sdk_root/build-tools." >&2
+            exit 1
+          fi
+          echo "Using apkanalyzer: $analyzer"
+          echo "Using apksigner: $signer"
           for APK in "${apks[@]}"; do
-            if ! RESULT=$(apkanalyzer dex packages "$APK"); then
+            if ! RESULT=$("$analyzer" dex packages "$APK"); then
               echo "APK analysis failed for $APK." >&2
               exit 1
             fi
@@ -184,8 +212,13 @@ jobs:
               printf '%s\n' "$RESULT" | grep -F 'com.google.android.play'
               exit 1
             fi
+            echo "Verifying signature for $APK"
+            if ! "$signer" verify --print-certs "$APK"; then
+              echo "APK signature verification failed for $APK." >&2
+              exit 1
+            fi
           done
-          echo "✅ PASS: Clean APK"
+          echo "✅ PASS: Clean, verified APKs"
 
       - name: Upload Android Artifact
         uses: actions/upload-artifact@v4
