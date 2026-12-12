@@ -26,6 +26,17 @@ class _FakeLocationService extends PrayerLocationService {
   const _FakeLocationService();
 
   @override
+  Future<PrayerLocationResult> currentDeviceLocation() async =>
+      PrayerLocationResult.success(
+        const PrayerLocation(
+          latitude: 0,
+          longitude: 0,
+          label: 'Nearby City, Country',
+          mode: PrayerLocationMode.currentDevice,
+        ),
+      );
+
+  @override
   Future<PrayerLocation> resolveLocationForSave(
     PrayerLocation location, {
     PrayerLocation? previousLocation,
@@ -140,6 +151,18 @@ void main() {
     await tester.tap(find.byKey(const Key('prayer-setup-location')));
     await tester.pumpAndSettle();
     expect(find.byType(PrayerLocationSetupPage), findsOneWidget);
+  });
+
+  testWidgets('device setup displays its resolved place name', (tester) async {
+    await pump(tester);
+    await tester.tap(find.byKey(const Key('prayer-setup-location')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('location-setup-current')));
+    await tester.pumpAndSettle();
+    expect(find.text('Nearby City, Country'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('location-setup-save')));
+    await tester.pumpAndSettle();
+    expect(PrayerSettingsStore().getLocation()?.label, 'Nearby City, Country');
   });
 
   testWidgets('map pick goes to a confirm step and saves the place', (

@@ -2398,5 +2398,16 @@
   "resourceFilterType": "ধরন",
   "resourceViewByType": "ধরন অনুযায়ী",
   "resourceViewNone": "গ্রুপ ছাড়া",
-  "resourcesNoMatches": "এই ফিল্টারে কোনো সম্পদ মেলেনি।"
+  "resourcesNoMatches": "এই ফিল্টারে কোনো সম্পদ মেলেনি।",
+  "readerStyleHeading": "সহজ ব্যবহার ও শৈলী",
+  "readerSerif": "সেরিফ",
+  "readerSans": "স্যান্স",
+  "readerBold": "গাঢ়",
+  "readerHighContrast": "উচ্চ কনট্রাস্ট",
+  "whatsNewLabel": "নতুন কী আছে",
+  "whatsNewSubtitle": "সাম্প্রতিক আপডেট, উন্নতি ও সংশোধন",
+  "whatsNewTitle": "eQuran-এ নতুন কী আছে",
+  "releaseLanguage": "সাধারণ সেটিংসে সরলীকৃত চীনা ভাষা বেছে নিন।",
+  "releaseTypography": "পড়ার সেটিংসে অনুবাদের অক্ষরের আকার, পুরুত্ব ও কনট্রাস্ট বদলান।",
+  "releaseLocation": "নামাজের সময়সূচিতে এখন অফলাইন তথ্য দিয়ে কাছের শহর দেখানো যায়।"
 }

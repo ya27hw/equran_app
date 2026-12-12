@@ -5015,4 +5015,40 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'لا توجد موارد تطابق هذه الفلاتر.';
+
+  @override
+  String get readerStyleHeading => 'سهولة الوصول والنمط';
+
+  @override
+  String get readerSerif => 'مذيّل';
+
+  @override
+  String get readerSans => 'بلا تذييل';
+
+  @override
+  String get readerBold => 'عريض';
+
+  @override
+  String get readerHighContrast => 'تباين عالٍ';
+
+  @override
+  String get whatsNewLabel => 'ما الجديد؟';
+
+  @override
+  String get whatsNewSubtitle => 'آخر التحديثات والتحسينات والإصلاحات';
+
+  @override
+  String get whatsNewTitle => 'ما الجديد في eQuran؟';
+
+  @override
+  String get releaseLanguage =>
+      'يمكنك اختيار الصينية المبسطة من الإعدادات العامة.';
+
+  @override
+  String get releaseTypography =>
+      'اضبط حجم خط الترجمة وسماكته وتباينه من إعدادات القراءة.';
+
+  @override
+  String get releaseLocation =>
+      'تعرض مواقيت الصلاة الآن مدينة قريبة باستخدام بيانات محلية دون اتصال.';
 }

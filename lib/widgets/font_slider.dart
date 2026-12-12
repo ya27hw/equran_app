@@ -170,6 +170,7 @@ class _FontSliderState extends State<FontSlider> {
 
   Widget _buildAccessibilityOptionsRow(BuildContext context) {
     final tokens = context.equranTokens;
+    final l = AppLocalizations.of(context)!;
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -177,7 +178,7 @@ class _FontSliderState extends State<FontSlider> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: <Widget>[
           Text(
-            'ACCESSIBILITY & STYLE',
+            l.readerStyleHeading,
             style: TextStyle(
               fontSize: 11,
               fontWeight: FontWeight.w600,
@@ -191,7 +192,7 @@ class _FontSliderState extends State<FontSlider> {
             runSpacing: 8,
             children: <Widget>[
               _buildChoiceChip(
-                label: 'Serif',
+                label: l.readerSerif,
                 selected: _translationFontFamily == 'Newsreader',
                 onSelected: (_) {
                   setState(() => _translationFontFamily = 'Newsreader');
@@ -199,7 +200,7 @@ class _FontSliderState extends State<FontSlider> {
                 },
               ),
               _buildChoiceChip(
-                label: 'Sans',
+                label: l.readerSans,
                 selected: _translationFontFamily == 'Inter',
                 onSelected: (_) {
                   setState(() => _translationFontFamily = 'Inter');
@@ -207,7 +208,7 @@ class _FontSliderState extends State<FontSlider> {
                 },
               ),
               _buildFilterChip(
-                label: 'Bold',
+                label: l.readerBold,
                 icon: Icons.format_bold_rounded,
                 selected: _translationFontBold,
                 onSelected: (val) {
@@ -216,7 +217,7 @@ class _FontSliderState extends State<FontSlider> {
                 },
               ),
               _buildFilterChip(
-                label: 'High Contrast',
+                label: l.readerHighContrast,
                 icon: Icons.contrast_rounded,
                 selected: _translationHighContrast,
                 onSelected: (val) {

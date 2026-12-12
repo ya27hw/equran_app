@@ -5,6 +5,7 @@ import 'dart:math';
 import 'dart:typed_data';
 import 'dart:ui' show ImageByteFormat, TextBox, lerpDouble;
 import 'package:like_button/like_button.dart';
+import 'package:hive/hive.dart' show BoxEvent;
 import 'package:equran/backend/bookmark_db.dart';
 import 'package:equran/backend/library.dart'
     show
@@ -523,6 +524,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   final ValueNotifier<Duration> _playerDurationValue = ValueNotifier<Duration>(
     Duration.zero,
   );
+  StreamSubscription<BoxEvent>? _textSettingsSubscription;
   StreamSubscription<Duration>? _playerPositionSubscription;
   StreamSubscription<Duration?>? _playerDurationSubscription;
   StreamSubscription<ja.PlayerState>? _playerStateSubscription;
@@ -591,6 +593,18 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _viewMode = SettingsDB().get("viewMode", defaultValue: true);
+    _textSettingsSubscription = SettingsDB().box.watch().listen((event) {
+      if (mounted &&
+          const <String>{
+            'fontSize',
+            'fontSizeTranslation',
+            'translationFontFamily',
+            'translationFontBold',
+            'translationHighContrast',
+          }.contains(event.key)) {
+        setState(() {});
+      }
+    });
 
     _scrollController = ScrollController();
     _currentChapter = widget.chapter;
@@ -617,6 +631,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
+    unawaited(_textSettingsSubscription?.cancel());
     _wordByWord.removeListener(_onWordByWordChanged);
     _markReadingAudioStoppedForExit();
     _pauseReadingTimeTracking(flush: true);

@@ -830,9 +830,3 @@ double? _readDouble(dynamic value) {
   if (value is String) return double.tryParse(value);
   return null;
 }
-
-bool _looksLikeCoordinateLabel(String value) {
-  return RegExp(
-    r'^\s*-?\d{1,2}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?\s*$',
-  ).hasMatch(value);
-}

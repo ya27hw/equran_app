@@ -5081,4 +5081,41 @@ class AppLocalizationsTr extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'Bu filtrelerle eşleşen kaynak yok.';
+
+  @override
+  String get readerStyleHeading => 'ERİŞİLEBİLİRLİK VE STİL';
+
+  @override
+  String get readerSerif => 'Serifli';
+
+  @override
+  String get readerSans => 'Serifsiz';
+
+  @override
+  String get readerBold => 'Kalın';
+
+  @override
+  String get readerHighContrast => 'Yüksek kontrast';
+
+  @override
+  String get whatsNewLabel => 'Yenilikler';
+
+  @override
+  String get whatsNewSubtitle =>
+      'Son güncellemeler, iyileştirmeler ve düzeltmeler';
+
+  @override
+  String get whatsNewTitle => 'eQuran yenilikleri';
+
+  @override
+  String get releaseLanguage =>
+      'Genel ayarlardan Basitleştirilmiş Çinceyi seçebilirsiniz.';
+
+  @override
+  String get releaseTypography =>
+      'Okuma ayarlarından mealin yazı boyutunu, kalınlığını ve kontrastını ayarlayın.';
+
+  @override
+  String get releaseLocation =>
+      'Namaz vakitleri artık çevrimdışı verilerle yakındaki bir şehri gösterebilir.';
 }

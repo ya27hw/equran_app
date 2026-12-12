@@ -69,6 +69,19 @@ void main() {
       expect(shouldShow, isFalse);
     });
 
+    test('downgrades and build metadata do not announce an update', () async {
+      await WhatsNewService.instance.markWhatsNewSeen('4.0.0');
+      expect(
+        await WhatsNewService.instance.shouldShowWhatsNew('4.0.0-beta.5'),
+        isFalse,
+      );
+      expect(
+        await WhatsNewService.instance.shouldShowWhatsNew('4.0.0+2'),
+        isFalse,
+      );
+      expect(SettingsDB().get('lastSeenAppVersion'), '4.0.0');
+    });
+
     test('upgraded version returns true to announce new features', () async {
       await WhatsNewService.instance.markWhatsNewSeen('4.0.0-beta.3');
 

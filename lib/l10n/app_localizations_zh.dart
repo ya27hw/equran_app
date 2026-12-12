@@ -4914,4 +4914,37 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => '没有符合筛选条件的资源。';
+
+  @override
+  String get readerStyleHeading => '辅助功能与样式';
+
+  @override
+  String get readerSerif => '衬线体';
+
+  @override
+  String get readerSans => '无衬线体';
+
+  @override
+  String get readerBold => '粗体';
+
+  @override
+  String get readerHighContrast => '高对比度';
+
+  @override
+  String get whatsNewLabel => '更新内容';
+
+  @override
+  String get whatsNewSubtitle => '最近的更新、改进与修复';
+
+  @override
+  String get whatsNewTitle => 'eQuran 更新内容';
+
+  @override
+  String get releaseLanguage => '在通用设置中选择简体中文。';
+
+  @override
+  String get releaseTypography => '在阅读设置中调整译文的字号、粗细和对比度。';
+
+  @override
+  String get releaseLocation => '礼拜时间页面现在可以通过离线数据显示附近的城市。';
 }

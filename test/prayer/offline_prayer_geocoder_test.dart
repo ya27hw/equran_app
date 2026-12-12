@@ -9,9 +9,9 @@ void main() {
     'resolves nearby cities locally and rejects distant locations',
     () async {
       const geocoder = OfflinePrayerReverseGeocoder();
-      final muscat = await geocoder.placemarksFromCoordinates(23.588, 58.3829);
-      expect(muscat.single.locality, 'Muscat');
-      expect(muscat.single.country, 'Oman');
+      final paris = await geocoder.placemarksFromCoordinates(48.8566, 2.3522);
+      expect(paris.single.locality, 'Paris');
+      expect(paris.single.country, 'France');
       final london = await geocoder.placemarksFromCoordinates(51.5074, -0.1278);
       expect(london.single.locality, 'London');
       expect(await geocoder.placemarksFromCoordinates(0, -140), isEmpty);
@@ -25,17 +25,17 @@ void main() {
       const service = PrayerLocationService();
       final resolved = await service.resolveLocationForSave(
         const PrayerLocation(
-          latitude: 23.588,
-          longitude: 58.3829,
+          latitude: 48.8566,
+          longitude: 2.3522,
           label: 'Saved location',
           mode: PrayerLocationMode.currentDevice,
         ),
       );
-      expect(resolved.label, 'Muscat, Oman');
+      expect(resolved.label, 'Paris, France');
       final custom = await service.resolveLocationForSave(
         const PrayerLocation(
-          latitude: 23.588,
-          longitude: 58.3829,
+          latitude: 48.8566,
+          longitude: 2.3522,
           label: 'My home',
           mode: PrayerLocationMode.manual,
         ),

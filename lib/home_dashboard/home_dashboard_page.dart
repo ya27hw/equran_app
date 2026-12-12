@@ -662,7 +662,7 @@ class _PrayerThumbCarousel extends StatelessWidget {
                 MediaQuery.textScalerOf(
                   context,
                 ).scale(1).clamp(1.0, 1.5).toDouble();
-        if (constraints.maxWidth >= 720) {
+        if (constraints.maxWidth >= 540) {
           // Wide layouts: spread the cards across the row. A fixed 88 px card
           // in a horizontal list bunches them at the left edge.
           return SizedBox(

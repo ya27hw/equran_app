@@ -152,6 +152,22 @@ void main() {
     );
   }
 
+  test('translation size and style survive a backup round trip', () async {
+    await seed();
+    await SettingsDB().put('fontSizeTranslation', 24.0);
+    await SettingsDB().setTranslationFontFamily('Inter');
+    await SettingsDB().setTranslationFontBold(true);
+    await SettingsDB().setTranslationHighContrast(true);
+    final backup = BackupService.buildBackupPayloadForTesting();
+    await SettingsDB().clear();
+
+    await BackupService.restoreFromPayloadForTesting(backup);
+    expect(SettingsDB().get('fontSizeTranslation'), 24.0);
+    expect(SettingsDB().translationFontFamily, 'Inter');
+    expect(SettingsDB().translationFontBold, isTrue);
+    expect(SettingsDB().translationHighContrast, isTrue);
+  });
+
   test('other known settings are still validated', () async {
     await seed();
     final Map<String, dynamic> bad = oldStyleBackup(true);

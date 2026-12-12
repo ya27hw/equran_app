@@ -5071,4 +5071,39 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'এই ফিল্টারে কোনো সম্পদ মেলেনি।';
+
+  @override
+  String get readerStyleHeading => 'সহজ ব্যবহার ও শৈলী';
+
+  @override
+  String get readerSerif => 'সেরিফ';
+
+  @override
+  String get readerSans => 'স্যান্স';
+
+  @override
+  String get readerBold => 'গাঢ়';
+
+  @override
+  String get readerHighContrast => 'উচ্চ কনট্রাস্ট';
+
+  @override
+  String get whatsNewLabel => 'নতুন কী আছে';
+
+  @override
+  String get whatsNewSubtitle => 'সাম্প্রতিক আপডেট, উন্নতি ও সংশোধন';
+
+  @override
+  String get whatsNewTitle => 'eQuran-এ নতুন কী আছে';
+
+  @override
+  String get releaseLanguage => 'সাধারণ সেটিংসে সরলীকৃত চীনা ভাষা বেছে নিন।';
+
+  @override
+  String get releaseTypography =>
+      'পড়ার সেটিংসে অনুবাদের অক্ষরের আকার, পুরুত্ব ও কনট্রাস্ট বদলান।';
+
+  @override
+  String get releaseLocation =>
+      'নামাজের সময়সূচিতে এখন অফলাইন তথ্য দিয়ে কাছের শহর দেখানো যায়।';
 }

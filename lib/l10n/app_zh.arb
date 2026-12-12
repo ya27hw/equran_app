@@ -1459,5 +1459,16 @@
   "resourceFilterType": "类型",
   "resourceViewByType": "按类型",
   "resourceViewNone": "不分组",
-  "resourcesNoMatches": "没有符合筛选条件的资源。"
+  "resourcesNoMatches": "没有符合筛选条件的资源。",
+  "readerStyleHeading": "辅助功能与样式",
+  "readerSerif": "衬线体",
+  "readerSans": "无衬线体",
+  "readerBold": "粗体",
+  "readerHighContrast": "高对比度",
+  "whatsNewLabel": "更新内容",
+  "whatsNewSubtitle": "最近的更新、改进与修复",
+  "whatsNewTitle": "eQuran 更新内容",
+  "releaseLanguage": "在通用设置中选择简体中文。",
+  "releaseTypography": "在阅读设置中调整译文的字号、粗细和对比度。",
+  "releaseLocation": "礼拜时间页面现在可以通过离线数据显示附近的城市。"
 }

@@ -2433,5 +2433,16 @@
   "resourceFilterType": "Typ",
   "resourceViewByType": "Nach Typ",
   "resourceViewNone": "Ohne Gruppierung",
-  "resourcesNoMatches": "Keine Ressourcen entsprechen diesen Filtern."
+  "resourcesNoMatches": "Keine Ressourcen entsprechen diesen Filtern.",
+  "readerStyleHeading": "BARRIEREFREIHEIT UND STIL",
+  "readerSerif": "Serifen",
+  "readerSans": "Serifenlos",
+  "readerBold": "Fett",
+  "readerHighContrast": "Hoher Kontrast",
+  "whatsNewLabel": "Neuigkeiten",
+  "whatsNewSubtitle": "Aktuelle Änderungen und Fehlerbehebungen",
+  "whatsNewTitle": "Neu in eQuran",
+  "releaseLanguage": "Wähle vereinfachtes Chinesisch in den allgemeinen Einstellungen.",
+  "releaseTypography": "Passe Schriftgröße, Stärke und Kontrast der Übersetzung in den Leseeinstellungen an.",
+  "releaseLocation": "Die Gebetszeiten können mit Offline-Daten eine Stadt in der Nähe anzeigen."
 }

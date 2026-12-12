@@ -2748,5 +2748,16 @@
   "resourceFilterType": "Type",
   "resourceViewByType": "By type",
   "resourceViewNone": "No grouping",
-  "resourcesNoMatches": "No resources match these filters."
+  "resourcesNoMatches": "No resources match these filters.",
+  "readerStyleHeading": "ACCESSIBILITY & STYLE",
+  "readerSerif": "Serif",
+  "readerSans": "Sans",
+  "readerBold": "Bold",
+  "readerHighContrast": "High Contrast",
+  "whatsNewLabel": "What's New",
+  "whatsNewSubtitle": "Recent updates, improvements and fixes",
+  "whatsNewTitle": "What’s New in eQuran",
+  "releaseLanguage": "Choose Simplified Chinese in General settings.",
+  "releaseTypography": "Adjust translation size, weight and contrast in Reading settings.",
+  "releaseLocation": "Prayer times can now show a nearby city using offline data."
 }

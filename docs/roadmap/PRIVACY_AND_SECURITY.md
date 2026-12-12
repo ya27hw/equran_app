@@ -8,8 +8,8 @@ Roadmap data flows are local: Hifz signals -> versioned Memory Twin features/mod
 
 ## Location is a hard rule
 
-- Coordinates, place names and addresses never leave the device. The app does not use reverse geocoding, and the platform geocoder is not called.
-- A location label comes from the user, or falls back to the coordinates.
+- Coordinates, place names and addresses never leave the device. Nearby place names are estimated on device using bundled Natural Earth data. Neither the platform geocoder nor an online geocoding service is called.
+- A custom label takes priority. If no nearby place is available, the app can display the coordinates.
 - The app contacts only the hosts listed in `tool/verify_privacy.dart`. Adding a host needs a review of what it receives.
 - Map tiles from `tile.openstreetmap.org` reveal the area being viewed. They are the one known exception, and they stay listed until the map changes.
 - The developer's own location must not appear in the source, tests, docs or CI. `tool/verify_privacy.dart` fails the quality job if it does. The only exception is the timezone alias for `Asia/Muscat`, which maps an identifier, not a place.

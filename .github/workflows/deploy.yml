@@ -21,9 +21,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
 
       - name: Install Flutter Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Verify dependency policy
         run: dart run tool/verify_dependency_policy.dart
@@ -127,6 +129,8 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
 
       - name: Configure Android signing
         shell: bash
@@ -174,9 +178,15 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: android-apk-split
-          path: |
-            build/app/outputs/flutter-apk/app-*-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+
+      - name: Keep the app bundle separate from the public APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
 
       # Debug symbols are stripped from libapp.so to shrink the APK; keep them
       # to symbolicate release stack traces (flutter symbolize).
@@ -209,9 +219,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
 
       - run: flutter config --enable-linux-desktop
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: flutter build linux --release
 
       - name: Package Linux Build
@@ -239,9 +251,18 @@ jobs:
         with:
           path: dist
 
+      - name: Check all expected downloads before publishing
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "dist/android-apk-split/app-$abi-release.apk"
+          done
+          unzip -tq dist/linux-bundle/linux-release.zip
+
       - name: Create or Update Release
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
+          target_commitish: ${{ github.sha }}
           tag_name: ${{ needs.version.outputs.release_tag }}
           name: ${{ needs.version.outputs.release_name }}
           prerelease: ${{ needs.version.outputs.prerelease }}

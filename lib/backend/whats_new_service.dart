@@ -1,3 +1,5 @@
+import 'package:equran/l10n/app_localizations.dart';
+import 'package:equran/l10n/app_localizations_en.dart';
 import 'package:equran/backend/settings_db.dart';
 import 'package:flutter/material.dart';
 
@@ -31,96 +33,29 @@ class WhatsNewService {
 
   static const String _keyLastSeenAppVersion = 'lastSeenAppVersion';
 
-  /// History of user-facing release notes written in clear, simple language.
-  static const List<AppRelease> releases = <AppRelease>[
-    AppRelease(
-      version: '4.0.0-beta.5',
-      title: 'What’s New in eQuran',
-      highlights: <ReleaseHighlight>[
-        ReleaseHighlight(
-          icon: Icons.text_fields_rounded,
-          title: 'Custom Translation Fonts',
-          description:
-              'Switch between classic Serif and clean modern Sans-Serif fonts to read translation verses comfortably.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.format_bold_rounded,
-          title: 'Bold & High Contrast Modes',
-          description:
-              'Make translation text bold or switch to crisp high contrast for enhanced visibility.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.auto_awesome_rounded,
-          title: 'Update Highlights & Notes',
-          description:
-              'Easily catch up on new additions right when you update, or revisit them anytime from the More menu.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.check_circle_outline_rounded,
-          title: 'Simple Bug Fixes',
-          description:
-              'Minor touch-ups and stability fixes for everyday reading.',
-        ),
-      ],
-    ),
-    AppRelease(
-      version: '4.0.0-beta.4',
-      title: 'What’s New in eQuran',
-      highlights: <ReleaseHighlight>[
-        ReleaseHighlight(
-          icon: Icons.format_size_rounded,
-          title: 'Larger, Clearer Translations',
-          description:
-              'We increased the default translation text size to make every verse effortless and comfortable to read.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.tune_rounded,
-          title: 'Wider Text Size Range',
-          description:
-              'You can now adjust translation text even larger (up to 30 sp) to match your personal reading preference.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.speed_rounded,
-          title: 'Instant Text Adjustments',
-          description:
-              'Moving the text size slider now updates the reading preview immediately as you drag.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.auto_awesome_rounded,
-          title: 'Simple Bug Fixes',
-          description:
-              'Fixed minor issues under the hood to keep your reading smooth and dependable.',
-        ),
-      ],
-    ),
-    AppRelease(
-      version: '4.0.0-beta.3',
-      title: 'Major Redesign & Polish',
-      highlights: <ReleaseHighlight>[
-        ReleaseHighlight(
-          icon: Icons.palette_outlined,
-          title: 'Fresh Modern Look',
-          description:
-              'Enjoy newly redesigned reading themes, AMOLED pure black, and a responsive navigation dock.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.access_time_rounded,
-          title: 'Enhanced Prayer Times',
-          description:
-              'Redesigned prayer schedules, next-prayer indicators, and accurate local calculations.',
-        ),
-        ReleaseHighlight(
-          icon: Icons.build_circle_outlined,
-          title: 'Simple Bug Fixes',
-          description:
-              'Performance and memory improvements for everyday stability.',
-        ),
-      ],
-    ),
-  ];
+  AppRelease get latestRelease => localizedRelease(AppLocalizationsEn());
 
-  /// Returns the latest release note highlights.
-  AppRelease get latestRelease => releases.first;
+  AppRelease localizedRelease(AppLocalizations l) => AppRelease(
+    version: '4.0.0',
+    title: l.whatsNewTitle,
+    highlights: [
+      ReleaseHighlight(
+        icon: Icons.translate_rounded,
+        title: l.language,
+        description: l.releaseLanguage,
+      ),
+      ReleaseHighlight(
+        icon: Icons.text_fields_rounded,
+        title: l.translationTextSize,
+        description: l.releaseTypography,
+      ),
+      ReleaseHighlight(
+        icon: Icons.location_on_outlined,
+        title: l.prayerTimes,
+        description: l.releaseLocation,
+      ),
+    ],
+  );
 
   /// Checks whether the post-update popup should be presented to the user.
   ///
@@ -136,10 +71,43 @@ class WhatsNewService {
       return false;
     }
 
-    if (lastSeen == currentVersion) return false;
+    if (!_isNewerVersion(currentVersion, lastSeen)) return false;
     // Claim the update before presentation so every dismissal path is covered.
     await markWhatsNewSeen(currentVersion);
     return true;
+  }
+
+  // Compare numeric release and prerelease components without treating a
+  // downgrade or build metadata change as a new update.
+  bool _isNewerVersion(String current, String previous) {
+    final pattern = RegExp(
+      r'^(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.-]+))?(?:\+.*)?$',
+    );
+    final a = pattern.firstMatch(current);
+    final b = pattern.firstMatch(previous);
+    if (a == null || b == null) return current != previous;
+    for (var i = 1; i <= 3; i++) {
+      final comparison = int.parse(a[i]!).compareTo(int.parse(b[i]!));
+      if (comparison != 0) return comparison > 0;
+    }
+    final preA = a[4];
+    final preB = b[4];
+    if (preA == null || preB == null) return preA == null && preB != null;
+    final partsA = preA.split('.');
+    final partsB = preB.split('.');
+    for (var i = 0; i < partsA.length && i < partsB.length; i++) {
+      final numberA = int.tryParse(partsA[i]);
+      final numberB = int.tryParse(partsB[i]);
+      final comparison = numberA != null && numberB != null
+          ? numberA.compareTo(numberB)
+          : numberA != null
+          ? -1
+          : numberB != null
+          ? 1
+          : partsA[i].compareTo(partsB[i]);
+      if (comparison != 0) return comparison > 0;
+    }
+    return partsA.length > partsB.length;
   }
 
   /// Marks the given app version as seen so the popup will not show again.

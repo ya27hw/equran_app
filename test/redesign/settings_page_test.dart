@@ -83,6 +83,23 @@ void main() {
     expect(find.byType(ListTile), findsNothing);
   });
 
+  testWidgets('reading controls update when card view is changed', (
+    tester,
+  ) async {
+    await SettingsDB().put('viewMode', true);
+    await SettingsDB().put('enableTranslation', true);
+    await pump(tester);
+    final l = l10n(tester);
+    await tester.tap(find.text(l.reading));
+    await tester.pumpAndSettle();
+    expect(find.text(l.displayTranslation), findsOneWidget);
+    await tester.tap(find.text(l.cardView));
+    await tester.pumpAndSettle();
+    expect(SettingsDB().get('viewMode'), isFalse);
+    expect(find.text(l.displayTranslation), findsNothing);
+    await SettingsDB().put('viewMode', true);
+  });
+
   final List<(String, EquranColors, double, Locale)> variants =
       <(String, EquranColors, double, Locale)>[
         ('emerald-dark', EquranColors.dark, 1.0, const Locale('en')),

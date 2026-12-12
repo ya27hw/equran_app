@@ -8,6 +8,7 @@ import 'package:equran/hifz/hifz.dart';
 import 'package:equran/home_dashboard/home_dashboard_page.dart';
 import 'package:equran/l10n/app_localizations.dart';
 import 'package:equran/prayer/prayer_settings_store.dart';
+import 'package:equran/prayer/prayer_time_thumb_card.dart';
 import 'package:equran/theme/equran_colors.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -134,12 +135,13 @@ void main() {
     EquranColors colors = EquranColors.dark,
     double scale = 1,
     Locale locale = const Locale('en'),
+    Size size = const Size(390, 2300),
   }) async {
     await _seed(rich: rich);
     final taps = <String>[];
     VoidCallback tap(String name) =>
         () => taps.add(name);
-    await tester.binding.setSurfaceSize(const Size(390, 2300));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
@@ -184,6 +186,19 @@ void main() {
     expect(tester.takeException(), isNull);
     return taps;
   }
+
+  testWidgets('home prayer cards fill the width on foldables', (tester) async {
+    for (final width in [580.0, 650.0, 720.0]) {
+      await pump(tester, rich: true, size: Size(width, 2300));
+      final cards = find.byType(PrayerTimeThumbCard);
+      expect(cards, findsNWidgets(6));
+      final first = tester.getRect(cards.first);
+      final last = tester.getRect(cards.last);
+      expect(last.right - first.left, closeTo(width - 40, 1));
+      expect(last.top, closeTo(first.top, 1));
+      expect(tester.takeException(), isNull);
+    }
+  });
 
   testWidgets('no date or location band above the content', (tester) async {
     await pump(tester, rich: true);

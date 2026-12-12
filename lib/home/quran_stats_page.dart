@@ -1260,10 +1260,13 @@ class _SalahLogAvailability {
     return !(now ?? DateTime.now()).isBefore(unlockTime);
   }
 
-  String? unlockLabelFor(SalahPrayer prayer) {
+  String? unlockLabelFor(SalahPrayer prayer, MaterialLocalizations material) {
     final DateTime? unlockTime = unlockTimes[prayer];
     if (unlockTime == null) return null;
-    return _formatSalahLogTime(unlockTime, use24HourFormat);
+    return material.formatTimeOfDay(
+      TimeOfDay.fromDateTime(unlockTime),
+      alwaysUse24HourFormat: use24HourFormat,
+    );
   }
 }
 
@@ -1348,27 +1351,6 @@ prayer_models.PrayerTimeKind _prayerTimeKindFor(SalahPrayer prayer) {
     SalahPrayer.isha => prayer_models.PrayerTimeKind.isha,
   };
 }
-
-String _formatSalahLogTime(DateTime time, bool use24HourFormat) {
-  final int hour = time.hour;
-  final int minute = time.minute;
-  if (use24HourFormat) {
-    return '${_twoDigits(hour)}:${_twoDigits(minute)}';
-  }
-
-  final String lang =
-      WidgetsBinding.instance.platformDispatcher.locale.languageCode;
-  final String period = switch (lang) {
-    'ar' => hour >= 12 ? 'م' : 'ص',
-    'fa' => hour >= 12 ? 'ب.ظ' : 'ق.ظ',
-    'ur' => hour >= 12 ? 'ش' : 'ص',
-    _ => hour >= 12 ? 'PM' : 'AM',
-  };
-  final int displayHour = hour % 12 == 0 ? 12 : hour % 12;
-  return '$displayHour:${_twoDigits(minute)} $period';
-}
-
-String _twoDigits(int value) => value.toString().padLeft(2, '0');
 
 String _salahStatusLabel(AppLocalizations localizations, SalahStatus status) {
   return switch (status) {
@@ -1536,6 +1518,7 @@ class _SalahPrayerSheetState extends State<_SalahPrayerSheet> {
     final bool hasSavedStatus = widget.initialStatus != SalahStatus.unlogged;
     final String? unlockLabel = widget.availability.unlockLabelFor(
       widget.prayer,
+      MaterialLocalizations.of(context),
     );
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),

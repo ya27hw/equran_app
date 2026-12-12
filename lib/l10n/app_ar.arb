@@ -1864,5 +1864,16 @@
   "resourceFilterType": "النوع",
   "resourceViewByType": "حسب النوع",
   "resourceViewNone": "بدون تجميع",
-  "resourcesNoMatches": "لا توجد موارد تطابق هذه الفلاتر."
+  "resourcesNoMatches": "لا توجد موارد تطابق هذه الفلاتر.",
+  "readerStyleHeading": "سهولة الوصول والنمط",
+  "readerSerif": "مذيّل",
+  "readerSans": "بلا تذييل",
+  "readerBold": "عريض",
+  "readerHighContrast": "تباين عالٍ",
+  "whatsNewLabel": "ما الجديد؟",
+  "whatsNewSubtitle": "آخر التحديثات والتحسينات والإصلاحات",
+  "whatsNewTitle": "ما الجديد في eQuran؟",
+  "releaseLanguage": "يمكنك اختيار الصينية المبسطة من الإعدادات العامة.",
+  "releaseTypography": "اضبط حجم خط الترجمة وسماكته وتباينه من إعدادات القراءة.",
+  "releaseLocation": "تعرض مواقيت الصلاة الآن مدينة قريبة باستخدام بيانات محلية دون اتصال."
 }

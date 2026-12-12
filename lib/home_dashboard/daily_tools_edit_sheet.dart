@@ -28,6 +28,7 @@ class DailyToolsEditSheet extends StatefulWidget {
       'tr' => 'Günlük Araçları Özelleştir',
       'ur' => 'روزانہ کے اوزار ترتیب دیں',
       'de' => 'Tägliche Werkzeuge anpassen',
+      'zh' => '自定义每日工具',
       _ => 'Customize Daily Tools',
     };
   }
@@ -48,6 +49,7 @@ class DailyToolsEditSheet extends StatefulWidget {
         'ترتیب بدلنے کے لیے ڈریگ کریں۔ اپنے ڈیش بورڈ پر اوزار دکھانے یا چھپانے کے لیے ٹوگل کریں۔',
       'de' =>
         'Ziehen, um neu anzuordnen. Schalter umlegen, um Werkzeuge auf dem Dashboard anzuzeigen oder auszublenden.',
+      'zh' => '拖动以调整顺序。使用开关在首页显示或隐藏工具。',
       _ =>
         'Drag to reorder. Toggle switches to show/hide tools on your dashboard.',
     };

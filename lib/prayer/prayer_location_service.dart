@@ -3,7 +3,6 @@ import 'dart:math' as math;
 
 import 'package:equran/prayer/prayer_models.dart';
 import 'package:equran/prayer/prayer_timezone_service.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
@@ -130,8 +129,9 @@ class OfflinePrayerReverseGeocoder implements PrayerReverseGeocoder {
     if (!latitude.isFinite ||
         !longitude.isFinite ||
         latitude.abs() > 90 ||
-        longitude.abs() > 180)
+        longitude.abs() > 180) {
       return const [];
+    }
     final places = await (_places ??= rootBundle
         .loadString('assets/data/prayer/places.json')
         .then((value) => jsonDecode(value) as List<dynamic>));
@@ -316,21 +316,15 @@ class PrayerLocationService {
     try {
       final List<PrayerAddressPlacemark> placemarks = await _reverseGeocoder
           .placemarksFromCoordinates(latitude, longitude);
-      _debugLog('Prayer reverse geocoding placemarks: $placemarks');
       for (final PrayerAddressPlacemark placemark in placemarks) {
         final String? label = shortPrayerAddressLabel(placemark);
         if (label == null) continue;
-        _debugLog('Prayer reverse geocoding resolved label: "$label"');
         return PrayerResolvedAddress(
           label: label,
           countryCode: _normalizedCountryCode(placemark.isoCountryCode),
         );
       }
-      _debugLog(
-        'Prayer reverse geocoding fallback reason: no usable placemark',
-      );
-    } catch (error) {
-      _debugLog('Prayer reverse geocoding fallback reason: $error');
+    } catch (_) {
       return null;
     }
     return null;
@@ -373,10 +367,6 @@ class PrayerLocationService {
             _resolveTimezoneId(location),
         mode: location.mode,
       );
-      _debugLog(
-        'Prayer reverse geocoding skipped; final saved label: '
-        '"${savedLocation.label}"',
-      );
       return savedLocation;
     }
 
@@ -408,9 +398,6 @@ class PrayerLocationService {
                 _resolveTimezoneId(location),
       mode: location.mode,
     );
-    _debugLog(
-      'Prayer reverse geocoding final saved label: "${savedLocation.label}"',
-    );
     return savedLocation;
   }
 
@@ -428,18 +415,7 @@ class PrayerLocationService {
       location.latitude,
       location.longitude,
     );
-    _debugLog(
-      timezoneId == null
-          ? 'Prayer timezone lookup fallback: using device timezone'
-          : 'Prayer timezone resolved: $timezoneId',
-    );
     return timezoneId;
-  }
-}
-
-void _debugLog(String message) {
-  if (kDebugMode) {
-    debugPrint(message);
   }
 }
 

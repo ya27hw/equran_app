@@ -199,7 +199,7 @@ metadata/       Store listing metadata and app icon
 
 The GitHub Actions release workflow lives in [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
 
-On pushes to `main` or manual workflow dispatch, it reads the version from `pubspec.yaml`, builds Android split APKs plus Linux and Windows bundles, then publishes a GitHub Release when the version tag is new.
+On pushes to `main`, the workflow reads `pubspec.yaml` and publishes signed Android split APKs and a Linux ZIP when the version tag is new. Manual runs only perform checks.
 
 What changed in each version is written up in [`CHANGELOG.md`](CHANGELOG.md). Add a section there for every release before tagging it.
 

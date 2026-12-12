@@ -224,9 +224,9 @@ class MorePage extends StatelessWidget {
                                         items: <_MoreAction>[
                                           _MoreAction(
                                             icon: 'sparkle',
-                                            title: "What's New",
+                                            title: localizations.whatsNewLabel,
                                             subtitle:
-                                                'Recent updates, improvements and fixes',
+                                                localizations.whatsNewSubtitle,
                                             onTap: () =>
                                                 WhatsNewDialog.show(context),
                                           ),
@@ -944,7 +944,7 @@ class _CustomAboutDialogState extends State<_CustomAboutDialog> {
             WhatsNewDialog.show(context);
           },
           child: Text(
-            "What's New",
+            localizations.whatsNewLabel,
             style: TextStyle(color: theme.colorScheme.primary),
           ),
         ),
