@@ -2737,6 +2737,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   Future<void> _refreshCurrentAyahDownloadState() async {
+    if (kIsWeb) return;
     final bool hasAyah = await AudioDownloadService().hasAyah(
       _currentChapter,
       _currentVerse,
@@ -6842,7 +6843,12 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                   child: CustomPaint(painter: _SurahFramePainter(gold: gold)),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(30, 28, 30, 24),
+                  padding: EdgeInsets.fromLTRB(
+                    30,
+                    28,
+                    30,
+                    showBasmala ? 24 : 48,
+                  ),
                   child: Column(
                     mainAxisSize: MainAxisSize.min,
                     crossAxisAlignment: CrossAxisAlignment.center,
