@@ -88,6 +88,10 @@ class StartupCoordinator extends ChangeNotifier {
     await _runStep('quran', _initializeQuran);
     await _runStep('audio', _initializeAudio);
     await _runStep('prayer', _initializePrayer);
+    await _runStep(
+      'place label',
+      () => PrayerSettingsStore().refreshLegacyLabel(),
+    );
     await _runStep('widgets', _initializeWidgets);
     notifyListeners();
   }

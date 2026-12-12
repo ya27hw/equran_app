@@ -11,11 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 import 'gallery_test_support.dart' show loadGalleryFonts;
 
-/// The Settings page with every group open, and its dialogs. `SettingsPage`
-/// is pumped for real (it only needs the settings box); the resource manifest
-/// has no network in tests, so the downloads group shows its unavailable
-/// state. There is no design preview: the rows and dialogs follow the reader
-/// sheet chrome and the finished More page.
+/// Exercise the settings hub, focused subpages and their dialogs.
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -72,6 +68,7 @@ void main() {
     final AppLocalizations l = l10n(tester);
     expect(find.text(l.settings), findsOneWidget);
     expect(find.text(l.general), findsOneWidget);
+    expect(find.text(l.prayerTimes), findsOneWidget);
     expect(find.text(l.appearance), findsWidgets);
   });
 

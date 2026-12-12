@@ -49,6 +49,8 @@ double _settingsSideInset(double windowWidth) {
       : 0;
 }
 
+enum _Section { general, appearance, reading, prayer, audio, resources, data }
+
 class SettingsPage extends StatefulWidget {
   const SettingsPage({super.key});
 
@@ -71,18 +73,31 @@ class _SettingsPageState extends State<SettingsPage> {
     final double sideInset = _settingsSideInset(
       MediaQuery.sizeOf(context).width,
     );
-    final categories = <(String, String, IconData)>[
-      (l.general, l.generalSubtitle, Icons.tune_rounded),
-      (l.appearance, l.appearanceSubtitle, Icons.palette_rounded),
-      (l.reading, l.readingSubtitle, Icons.menu_book_rounded),
-      (l.audio, l.audioSubtitle, Icons.graphic_eq_rounded),
-      (
+    final categories = <_Section, (String, String, IconData)>{
+      _Section.general: (
+        l.general,
+        '${l.language} · ${l.vibration}',
+        Icons.tune_rounded,
+      ),
+      _Section.appearance: (
+        l.appearance,
+        l.appearanceSubtitle,
+        Icons.palette_rounded,
+      ),
+      _Section.reading: (l.reading, l.readingSubtitle, Icons.menu_book_rounded),
+      _Section.prayer: (
+        l.prayerTimes,
+        l.prayerTimesSettingsSubtitle,
+        Icons.schedule_rounded,
+      ),
+      _Section.audio: (l.audio, l.audioSubtitle, Icons.headphones_rounded),
+      _Section.resources: (
         l.downloadableResources,
         l.downloadableResourcesSubtitle,
         Icons.cloud_download_outlined,
       ),
-      (l.data, l.dataSubtitle, Icons.storage_rounded),
-    ];
+      _Section.data: (l.data, l.dataSubtitle, Icons.storage_rounded),
+    };
     return RedesignSubpage(
       title: l.settings,
       child: ListView(
@@ -93,18 +108,20 @@ class _SettingsPageState extends State<SettingsPage> {
           32,
         ),
         children: [
-          for (var i = 0; i < categories.length; i++)
+          for (final entry in categories.entries)
             _buildSettingsLinkCard(
               context: context,
-              title: categories[i].$1,
-              subtitle: categories[i].$2,
-              icon: categories[i].$3,
+              title: entry.value.$1,
+              subtitle: entry.value.$2,
+              icon: entry.value.$3,
               onTap: () async {
                 await Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (_) => i == 4
-                        ? const DownloadableResourcesPage()
-                        : _sectionPage(i),
+                    builder: (_) => switch (entry.key) {
+                      _Section.resources => const DownloadableResourcesPage(),
+                      _Section.prayer => const PrayerTimesSettingsPage(),
+                      _ => _sectionPage(entry.key),
+                    },
                   ),
                 );
                 _refreshSection = null;
@@ -122,7 +139,7 @@ class _SettingsPageState extends State<SettingsPage> {
     _refreshSection?.call();
   }
 
-  Widget _sectionPage(int section) => StatefulBuilder(
+  Widget _sectionPage(_Section section) => StatefulBuilder(
     builder: (context, refresh) {
       _refreshSection = () {
         if (context.mounted) refresh(() {});
@@ -133,27 +150,17 @@ class _SettingsPageState extends State<SettingsPage> {
         'enableTranslation',
         defaultValue: true,
       );
-      final titles = [
-        l.general,
-        l.appearance,
-        l.reading,
-        l.audio,
-        l.downloadableResources,
-        l.data,
-      ];
+      final title = switch (section) {
+        _Section.general => l.general,
+        _Section.appearance => l.appearance,
+        _Section.reading => l.reading,
+        _Section.audio => l.audio,
+        _Section.data => l.data,
+        _ => throw StateError('Section has its own page'),
+      };
       final List<Widget> children = switch (section) {
-        0 => [
+        _Section.general => [
           _buildLanguageTile(context),
-          ReaderOptionRow(
-            leading: const DesignIcon('clock'),
-            title: l.prayerTimesSettings,
-            subtitle: l.prayerTimesSettingsSubtitle,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => const PrayerTimesSettingsPage(),
-              ),
-            ),
-          ),
           SettingsSwitch(
             leading: const Icon(Icons.vibration_rounded),
             title: l.vibration,
@@ -161,7 +168,7 @@ class _SettingsPageState extends State<SettingsPage> {
             settingsKey: 'vibration',
           ),
         ],
-        1 => [
+        _Section.appearance => [
           ReaderOptionRow(
             leading: const Icon(Icons.palette_rounded),
             title: l.appearance,
@@ -205,7 +212,7 @@ class _SettingsPageState extends State<SettingsPage> {
             settingsKey: 'showLastRead',
           ),
         ],
-        2 => [
+        _Section.reading => [
           SettingsSwitch(
             leading: const Icon(Icons.view_day_rounded),
             title: l.cardView,
@@ -228,7 +235,7 @@ class _SettingsPageState extends State<SettingsPage> {
           _buildScriptStyleTile(context),
           FontSlider(showTranslationControls: card && translation),
         ],
-        3 => [_buildReciterTile(context), const PlayBackSlider()],
+        _Section.audio => [_buildReciterTile(context), const PlayBackSlider()],
         _ => [
           _buildBackupDataTile(context),
           _buildRestoreDataTile(context),
@@ -238,7 +245,7 @@ class _SettingsPageState extends State<SettingsPage> {
       };
       final inset = _settingsSideInset(MediaQuery.sizeOf(context).width);
       return RedesignSubpage(
-        title: titles[section],
+        title: title,
         child: ListView(
           padding: EdgeInsets.fromLTRB(
             EquranSpacing.pagePadding + inset,

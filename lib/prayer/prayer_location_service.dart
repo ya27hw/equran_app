@@ -309,6 +309,9 @@ class PrayerLocationService {
     return _provider.openAppSettings();
   }
 
+  bool needsPlaceLabel(PrayerLocation location) =>
+      _isGenericOrCoordinateLabel(location.label);
+
   Future<PrayerResolvedAddress?> resolveAddress(
     double latitude,
     double longitude,
@@ -359,7 +362,9 @@ class PrayerLocationService {
       final PrayerLocation savedLocation = PrayerLocation(
         latitude: location.latitude,
         longitude: location.longitude,
-        label: _fallbackLabel(location.label),
+        label: hasCustomLabel
+            ? location.label.trim()
+            : location.coordinateLabel,
         countryCode: location.countryCode ?? previous.countryCode,
         timezoneId:
             location.timezoneId ??

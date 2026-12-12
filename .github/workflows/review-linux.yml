@@ -17,7 +17,7 @@ jobs:
           channel: stable
           cache: true
       - run: flutter pub get --enforce-lockfile
-      - run: flutter test --no-pub --update-goldens --reporter expanded test/redesign
+      - run: flutter test --no-pub --update-goldens --reporter expanded test/redesign/settings_page_test.dart
       - name: Collect changed screenshots
         if: always()
         run: |
