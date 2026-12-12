@@ -78,15 +78,51 @@ void main() {
     return log;
   }
 
-  testWidgets('wide screens place groups in two columns', (tester) async {
-    await pump(tester, size: const Size(700, 1900));
+  testWidgets('wide screens put actions within each section in two columns', (
+    tester,
+  ) async {
+    final taps = <String>[];
+    await pump(tester, size: const Size(700, 1900), taps: taps);
     final l = AppLocalizations.of(tester.element(find.byType(MorePage)))!;
-    final worship = tester.getTopLeft(find.text(l.qibla));
+    final qibla = tester.getTopLeft(find.text(l.qibla));
+    final tasbih = tester.getTopLeft(find.text(l.tasbih));
     final learn = tester.getTopLeft(find.text(l.readingRoutine));
-    expect(learn.dx, greaterThan(worship.dx));
-    expect(learn.dy, closeTo(worship.dy, 1));
+    expect(tasbih.dx, greaterThan(qibla.dx));
+    expect(tasbih.dy, closeTo(qibla.dy, 1));
+    expect(learn.dy, greaterThan(qibla.dy));
+    await tester.tap(find.text(l.tasbih));
+    expect(taps, <String>['tasbih']);
     expect(tester.takeException(), isNull);
   });
+
+  testWidgets('Arabic places the first action on the right in wide sections', (
+    tester,
+  ) async {
+    await pump(tester, size: const Size(700, 1900), locale: const Locale('ar'));
+    final l = AppLocalizations.of(tester.element(find.byType(MorePage)))!;
+    final qibla = tester.getCenter(find.text(l.qibla));
+    final tasbih = tester.getCenter(find.text(l.tasbih));
+    expect(qibla.dx, greaterThan(tasbih.dx));
+    expect(qibla.dy, closeTo(tasbih.dy, 1));
+    expect(tester.takeException(), isNull);
+  });
+
+  for (final (size, scale) in <(Size, double)>[
+    (const Size(390, 1900), 1),
+    (const Size(700, 1900), 1.6),
+  ]) {
+    testWidgets('actions use one column at $size and text scale $scale', (
+      tester,
+    ) async {
+      await pump(tester, size: size, scale: scale);
+      final l = AppLocalizations.of(tester.element(find.byType(MorePage)))!;
+      final qibla = tester.getTopLeft(find.text(l.qibla));
+      final tasbih = tester.getTopLeft(find.text(l.tasbih));
+      expect(tasbih.dx, closeTo(qibla.dx, 1));
+      expect(tasbih.dy, greaterThan(qibla.dy));
+      expect(tester.takeException(), isNull);
+    });
+  }
 
   testWidgets('the hero opens the reading routine', (tester) async {
     final taps = <String>[];

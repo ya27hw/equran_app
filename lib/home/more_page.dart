@@ -90,183 +90,144 @@ class MorePage extends StatelessWidget {
                       const SizedBox(height: 20),
                       _MoreHero(onOpenReadingPlans: onOpenReadingPlans),
                       const SizedBox(height: 18),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final twoColumns = constraints.maxWidth >= 540;
-                          final groupWidth = twoColumns
-                              ? (constraints.maxWidth - 16) / 2
-                              : constraints.maxWidth;
-                          return Wrap(
-                            spacing: 16,
-                            children:
-                                [
-                                      _MoreGroup(
-                                        title: localizations.moreGroupWorship,
-                                        items: <_MoreAction>[
-                                          _MoreAction(
-                                            icon: 'compass',
-                                            title: localizations.qibla,
-                                            subtitle: localizations
-                                                .compassAndDirection,
-                                            onTap: onOpenQibla,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'beads',
-                                            title: localizations.tasbih,
-                                            subtitle:
-                                                localizations.calmDhikrCounter,
-                                            onTap: onOpenTasbih,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'diamond',
-                                            title: localizations.asmaUlHusna,
-                                            subtitle: localizations
-                                                .the99BeautifulNames,
-                                            onTap: onOpenAsmaUlHusna,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'book',
-                                            title: localizations.hifz,
-                                            subtitle:
-                                                localizations.hifzSubtitle,
-                                            onTap: () {
-                                              Navigator.of(context).push(
-                                                MaterialPageRoute<void>(
-                                                  builder:
-                                                      (BuildContext context) =>
-                                                          const HifzHomePage(),
-                                                ),
-                                              );
-                                            },
-                                          ),
-                                        ],
-                                      ),
-                                      _MoreGroup(
-                                        title: localizations.moreGroupReadLearn,
-                                        items: <_MoreAction>[
-                                          _MoreAction(
-                                            icon: 'route',
-                                            title: localizations.readingRoutine,
-                                            subtitle: localizations
-                                                .plansGoalsProgress,
-                                            onTap: onOpenReadingPlans,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'search',
-                                            title: localizations.quranSearch,
-                                            subtitle: localizations
-                                                .searchArabicAndTranslation,
-                                            onTap: onOpenSearch,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'bars',
-                                            title: localizations.statistics,
-                                            subtitle: localizations
-                                                .worshipTrendsAndStreaks,
-                                            onTap: onOpenStats,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'download',
-                                            title: localizations.downloads,
-                                            subtitle: localizations
-                                                .offlineAudioAndCleanup,
-                                            onTap: onOpenDownloads,
-                                          ),
-                                        ],
-                                      ),
-                                      _MoreGroup(
-                                        title: localizations.moreGroupTools,
-                                        items: <_MoreAction>[
-                                          _MoreAction(
-                                            icon: 'calc',
-                                            title:
-                                                localizations.zakatCalculator,
-                                            subtitle: localizations
-                                                .zakatCalculatorSubtitle,
-                                            onTap: onOpenZakat,
-                                          ),
-                                          _MoreAction(
-                                            icon: 'calendar',
-                                            title:
-                                                localizations.islamicCalendar,
-                                            subtitle: localizations
-                                                .islamicCalendarSubtitle,
-                                            onTap: onOpenCalendar,
-                                          ),
-                                        ],
-                                      ),
-                                      _MoreGroup(
-                                        title: localizations.moreGroupApp,
-                                        items: <_MoreAction>[
-                                          _MoreAction(
-                                            icon: 'gear',
-                                            title: localizations.settings,
-                                            subtitle: localizations
-                                                .fontsReciterAppBehavior,
-                                            onTap: onOpenSettings,
-                                          ),
-                                          _MoreAction(
-                                            icon:
-                                                Theme.of(context).brightness ==
-                                                    Brightness.dark
-                                                ? 'moon'
-                                                : 'sun',
-                                            title: localizations.theme,
-                                            subtitle: localizations
-                                                .switchLightOrNightMode,
-                                            onTap: onToggleTheme,
-                                            showChevron: false,
-                                          ),
-                                        ],
-                                      ),
-                                      _MoreGroup(
-                                        title: localizations.moreGroupAbout,
-                                        items: <_MoreAction>[
-                                          _MoreAction(
-                                            icon: 'sparkle',
-                                            title: localizations.whatsNewLabel,
-                                            subtitle:
-                                                localizations.whatsNewSubtitle,
-                                            onTap: () =>
-                                                WhatsNewDialog.show(context),
-                                          ),
-                                          _MoreAction(
-                                            icon: 'info',
-                                            title: localizations.aboutThisApp,
-                                            subtitle: localizations
-                                                .appDetailsAndVersion,
-                                            onTap: () => _showAboutApp(context),
-                                          ),
-                                          _MoreAction(
-                                            icon: 'share',
-                                            title: localizations.shareApp,
-                                            subtitle:
-                                                localizations.shareAppSubtitle,
-                                            onTap: () => _shareApp(context),
-                                          ),
-                                          _MoreAction(
-                                            icon: 'mail',
-                                            title:
-                                                localizations.feedbackContact,
-                                            subtitle: localizations
-                                                .feedbackContactSubtitle,
-                                            onTap: () =>
-                                                _openFeedbackContactPage(
-                                                  context,
-                                                ),
-                                          ),
-                                        ],
-                                      ),
-                                    ]
-                                    .map(
-                                      (group) => SizedBox(
-                                        width: groupWidth,
-                                        child: group,
-                                      ),
-                                    )
-                                    .toList(),
-                          );
-                        },
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: <Widget>[
+                          _MoreGroup(
+                            title: localizations.moreGroupWorship,
+                            items: <_MoreAction>[
+                              _MoreAction(
+                                icon: 'compass',
+                                title: localizations.qibla,
+                                subtitle: localizations.compassAndDirection,
+                                onTap: onOpenQibla,
+                              ),
+                              _MoreAction(
+                                icon: 'beads',
+                                title: localizations.tasbih,
+                                subtitle: localizations.calmDhikrCounter,
+                                onTap: onOpenTasbih,
+                              ),
+                              _MoreAction(
+                                icon: 'diamond',
+                                title: localizations.asmaUlHusna,
+                                subtitle: localizations.the99BeautifulNames,
+                                onTap: onOpenAsmaUlHusna,
+                              ),
+                              _MoreAction(
+                                icon: 'book',
+                                title: localizations.hifz,
+                                subtitle: localizations.hifzSubtitle,
+                                onTap: () {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute<void>(
+                                      builder: (BuildContext context) =>
+                                          const HifzHomePage(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+                          _MoreGroup(
+                            title: localizations.moreGroupReadLearn,
+                            items: <_MoreAction>[
+                              _MoreAction(
+                                icon: 'route',
+                                title: localizations.readingRoutine,
+                                subtitle: localizations.plansGoalsProgress,
+                                onTap: onOpenReadingPlans,
+                              ),
+                              _MoreAction(
+                                icon: 'search',
+                                title: localizations.quranSearch,
+                                subtitle:
+                                    localizations.searchArabicAndTranslation,
+                                onTap: onOpenSearch,
+                              ),
+                              _MoreAction(
+                                icon: 'bars',
+                                title: localizations.statistics,
+                                subtitle: localizations.worshipTrendsAndStreaks,
+                                onTap: onOpenStats,
+                              ),
+                              _MoreAction(
+                                icon: 'download',
+                                title: localizations.downloads,
+                                subtitle: localizations.offlineAudioAndCleanup,
+                                onTap: onOpenDownloads,
+                              ),
+                            ],
+                          ),
+                          _MoreGroup(
+                            title: localizations.moreGroupTools,
+                            items: <_MoreAction>[
+                              _MoreAction(
+                                icon: 'calc',
+                                title: localizations.zakatCalculator,
+                                subtitle: localizations.zakatCalculatorSubtitle,
+                                onTap: onOpenZakat,
+                              ),
+                              _MoreAction(
+                                icon: 'calendar',
+                                title: localizations.islamicCalendar,
+                                subtitle: localizations.islamicCalendarSubtitle,
+                                onTap: onOpenCalendar,
+                              ),
+                            ],
+                          ),
+                          _MoreGroup(
+                            title: localizations.moreGroupApp,
+                            items: <_MoreAction>[
+                              _MoreAction(
+                                icon: 'gear',
+                                title: localizations.settings,
+                                subtitle: localizations.fontsReciterAppBehavior,
+                                onTap: onOpenSettings,
+                              ),
+                              _MoreAction(
+                                icon:
+                                    Theme.of(context).brightness ==
+                                        Brightness.dark
+                                    ? 'moon'
+                                    : 'sun',
+                                title: localizations.theme,
+                                subtitle: localizations.switchLightOrNightMode,
+                                onTap: onToggleTheme,
+                                showChevron: false,
+                              ),
+                            ],
+                          ),
+                          _MoreGroup(
+                            title: localizations.moreGroupAbout,
+                            items: <_MoreAction>[
+                              _MoreAction(
+                                icon: 'sparkle',
+                                title: localizations.whatsNewLabel,
+                                subtitle: localizations.whatsNewSubtitle,
+                                onTap: () => WhatsNewDialog.show(context),
+                              ),
+                              _MoreAction(
+                                icon: 'info',
+                                title: localizations.aboutThisApp,
+                                subtitle: localizations.appDetailsAndVersion,
+                                onTap: () => _showAboutApp(context),
+                              ),
+                              _MoreAction(
+                                icon: 'share',
+                                title: localizations.shareApp,
+                                subtitle: localizations.shareAppSubtitle,
+                                onTap: () => _shareApp(context),
+                              ),
+                              _MoreAction(
+                                icon: 'mail',
+                                title: localizations.feedbackContact,
+                                subtitle: localizations.feedbackContactSubtitle,
+                                onTap: () => _openFeedbackContactPage(context),
+                              ),
+                            ],
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -512,14 +473,52 @@ class _MoreGroup extends StatelessWidget {
         HairlineCard(
           child: ClipRRect(
             borderRadius: BorderRadius.circular(EquranRadii.xl - 1),
-            child: Column(
-              children: <Widget>[
-                for (int i = 0; i < items.length; i++) ...<Widget>[
-                  if (i > 0)
-                    Divider(height: 1, thickness: 1, color: tokens.hair),
-                  _MoreRow(action: items[i]),
-                ],
-              ],
+            child: LayoutBuilder(
+              builder: (context, constraints) {
+                // Reserve more room per tile as text grows. This also keeps
+                // narrow foldable panes on the original one-column layout.
+                final double textScale =
+                    MediaQuery.textScalerOf(context).scale(15.5) / 15.5;
+                final bool twoColumns =
+                    constraints.maxWidth >= 640 * textScale.clamp(1.0, 2.0);
+                if (!twoColumns) {
+                  return Column(
+                    children: <Widget>[
+                      for (int i = 0; i < items.length; i++) ...<Widget>[
+                        if (i > 0)
+                          Divider(height: 1, thickness: 1, color: tokens.hair),
+                        _MoreRow(action: items[i]),
+                      ],
+                    ],
+                  );
+                }
+                return Column(
+                  children: <Widget>[
+                    for (int i = 0; i < items.length; i += 2) ...<Widget>[
+                      if (i > 0)
+                        Divider(height: 1, thickness: 1, color: tokens.hair),
+                      IntrinsicHeight(
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: <Widget>[
+                            Expanded(child: _MoreRow(action: items[i])),
+                            VerticalDivider(
+                              width: 1,
+                              thickness: 1,
+                              color: tokens.hair,
+                            ),
+                            Expanded(
+                              child: i + 1 < items.length
+                                  ? _MoreRow(action: items[i + 1])
+                                  : const SizedBox.shrink(),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
           ),
         ),
