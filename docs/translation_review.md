@@ -1,5 +1,7 @@
 # Translation review hand-off
 
+The Simplified Chinese interface in `lib/l10n/app_zh.arb` is machine-drafted and awaits native-speaker review. It does not supply a new Quran translation.
+
 Machine-drafted translations that need a native-speaker review, generated from the ARB diff `git diff 9f00137~1..HEAD -- 'lib/l10n/app_*.arb'` (all keys added or changed in `ar bn de fa id tr ur` since that point), plus the strings added by the Zakat fixes in `fix/followups`. English (`app_en.arb`) is the source of truth. **Nothing here has been reviewed by a native speaker.**
 
 Each language has its own section, so a reviewer can work through one language alone. Edit the value in `lib/l10n/app_<code>.arb`, then run `flutter gen-l10n` and `dart run tool/verify_localizations.dart`.

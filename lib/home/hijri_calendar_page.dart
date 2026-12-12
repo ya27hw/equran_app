@@ -72,6 +72,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
       'ar' => 'التقويم الهجري',
       'fa' => 'تقویم هجری',
       'de' => 'Hijri-Kalender',
+      'zh' => '伊斯兰历',
       'bn' => 'হিজরি ক্যালেন্ডার',
       'id' => 'Kalender Hijriah',
       'tr' => 'Hicri Takvim',
@@ -85,6 +86,7 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
       'ar' => 'اليوم',
       'fa' => 'امروز',
       'de' => 'Heute',
+      'zh' => '今天',
       'bn' => 'আজ',
       'id' => 'Hari Ini',
       'tr' => 'Bugün',
@@ -102,6 +104,9 @@ class _HijriCalendarPageState extends State<HijriCalendarPage> {
     }
     if (lang == 'ur') {
       return <String>['ا', 'پ', 'م', 'ب', 'ج', 'ج', 'ہ'];
+    }
+    if (lang == 'zh') {
+      return <String>['日', '一', '二', '三', '四', '五', '六'];
     }
     if (lang == 'de') {
       return <String>['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];

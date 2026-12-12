@@ -5069,4 +5069,40 @@ class AppLocalizationsFa extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'هیچ منبعی با این فیلترها مطابقت ندارد.';
+
+  @override
+  String get readerStyleHeading => 'دسترس‌پذیری و سبک';
+
+  @override
+  String get readerSerif => 'سریف';
+
+  @override
+  String get readerSans => 'بدون سریف';
+
+  @override
+  String get readerBold => 'ضخیم';
+
+  @override
+  String get readerHighContrast => 'کنتراست بالا';
+
+  @override
+  String get whatsNewLabel => 'تازه‌ها';
+
+  @override
+  String get whatsNewSubtitle => 'آخرین تغییرات، بهبودها و رفع اشکال‌ها';
+
+  @override
+  String get whatsNewTitle => 'تازه‌های eQuran';
+
+  @override
+  String get releaseLanguage =>
+      'چینی ساده‌شده را در تنظیمات عمومی انتخاب کنید.';
+
+  @override
+  String get releaseTypography =>
+      'اندازه، ضخامت و کنتراست متن ترجمه را در تنظیمات مطالعه تغییر دهید.';
+
+  @override
+  String get releaseLocation =>
+      'اوقات نماز اکنون با داده‌های آفلاین شهری نزدیک را نشان می‌دهد.';
 }

@@ -2398,5 +2398,16 @@
   "resourceFilterType": "Jenis",
   "resourceViewByType": "Menurut jenis",
   "resourceViewNone": "Tanpa pengelompokan",
-  "resourcesNoMatches": "Tidak ada sumber daya yang cocok dengan filter ini."
+  "resourcesNoMatches": "Tidak ada sumber daya yang cocok dengan filter ini.",
+  "readerStyleHeading": "AKSESIBILITAS & GAYA",
+  "readerSerif": "Serif",
+  "readerSans": "Sans",
+  "readerBold": "Tebal",
+  "readerHighContrast": "Kontras tinggi",
+  "whatsNewLabel": "Fitur baru",
+  "whatsNewSubtitle": "Pembaruan, peningkatan, dan perbaikan terbaru",
+  "whatsNewTitle": "Yang baru di eQuran",
+  "releaseLanguage": "Pilih bahasa Mandarin Sederhana di pengaturan umum.",
+  "releaseTypography": "Atur ukuran, ketebalan, dan kontras teks terjemahan di pengaturan membaca.",
+  "releaseLocation": "Jadwal salat kini dapat menampilkan kota terdekat dengan data luring."
 }

@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:equran/l10n/app_localizations_zh.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Keys that replaced hard-coded English strings (the "legacy English-only"
@@ -108,7 +109,7 @@ const Map<String, Set<String>> _sameAsEnglishOk = <String, Set<String>>{
   'prayerMethodKuwait': <String>{'de', 'id'},
   'prayerMethodQatar': <String>{'id'},
   'prayerMethodKarachi': <String>{'id'},
-  'prayerMethodShortMwl': <String>{'bn', 'de', 'fa', 'id', 'tr', 'ur'},
+  'prayerMethodShortMwl': <String>{'bn', 'de', 'fa', 'id', 'tr', 'ur', 'zh'},
   'prayerMethodShortDubai': <String>{'de', 'id', 'tr'},
 };
 
@@ -121,6 +122,7 @@ const List<String> _locales = <String>[
   'id',
   'tr',
   'ur',
+  'zh',
 ];
 
 Map<String, dynamic> _arb(String locale) {
@@ -165,6 +167,24 @@ void main() {
         keys.difference(template),
         isEmpty,
         reason: '$locale has keys the template lacks',
+      );
+    }
+  });
+
+  test('Chinese duration does not display the English plural suffix', () {
+    final AppLocalizationsZh chinese = AppLocalizationsZh();
+    expect(chinese.hifzCompletedInMinutes(1, ''), '用时 1 分钟');
+    expect(chinese.hifzCompletedInMinutes(2, 's'), '用时 2 分钟');
+  });
+
+  test('Chinese translations preserve all template arguments', () {
+    for (final String key in english.keys.where(
+      (String key) => !key.startsWith('@'),
+    )) {
+      expect(
+        _arguments(arbs['zh']![key] as String),
+        _arguments(english[key] as String),
+        reason: 'Chinese arguments differ for $key',
       );
     }
   });

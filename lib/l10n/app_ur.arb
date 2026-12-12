@@ -2398,5 +2398,16 @@
   "resourceFilterType": "قسم",
   "resourceViewByType": "قسم کے لحاظ سے",
   "resourceViewNone": "گروپ بندی کے بغیر",
-  "resourcesNoMatches": "ان فلٹرز سے کوئی وسیلہ مطابقت نہیں رکھتا۔"
+  "resourcesNoMatches": "ان فلٹرز سے کوئی وسیلہ مطابقت نہیں رکھتا۔",
+  "readerStyleHeading": "رسائی اور انداز",
+  "readerSerif": "سیرف",
+  "readerSans": "بغیر سیرف",
+  "readerBold": "جلی",
+  "readerHighContrast": "زیادہ تضاد",
+  "whatsNewLabel": "نیا کیا ہے؟",
+  "whatsNewSubtitle": "حالیہ تبدیلیاں، بہتری اور اصلاحات",
+  "whatsNewTitle": "eQuran میں نیا کیا ہے؟",
+  "releaseLanguage": "عمومی ترتیبات میں آسان چینی زبان منتخب کریں۔",
+  "releaseTypography": "مطالعے کی ترتیبات میں ترجمے کے حروف کا سائز، موٹائی اور تضاد بدلیں۔",
+  "releaseLocation": "نماز کے اوقات میں اب آف لائن معلومات سے قریبی شہر دکھایا جا سکتا ہے۔"
 }

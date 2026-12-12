@@ -4,7 +4,6 @@ import 'package:equran/home/settings.dart';
 import 'package:equran/home/settings_dialogs.dart';
 import 'package:equran/l10n/app_localizations.dart';
 import 'package:equran/theme/equran_colors.dart';
-import 'package:equran/widgets/redesign/settings_group_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -12,11 +11,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:hive/hive.dart';
 import 'gallery_test_support.dart' show loadGalleryFonts;
 
-/// The Settings page with every group open, and its dialogs. `SettingsPage`
-/// is pumped for real (it only needs the settings box); the resource manifest
-/// has no network in tests, so the downloads group shows its unavailable
-/// state. There is no design preview: the rows and dialogs follow the reader
-/// sheet chrome and the finished More page.
+/// Exercise the settings hub, focused subpages and their dialogs.
 void main() {
   setUpAll(() async {
     GoogleFonts.config.allowRuntimeFetching = false;
@@ -39,7 +34,6 @@ void main() {
     Locale locale = const Locale('en'),
     double height = 900,
     double dpr = 2,
-    bool expandAll = false,
   }) async {
     tester.view.devicePixelRatio = dpr;
     tester.view.physicalSize = Size(390 * dpr, height * dpr);
@@ -62,53 +56,45 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    if (expandAll) {
-      // Open the groups that start closed, then shrink the view to the
-      // content so the golden shows the whole page.
-      tester.view.physicalSize = Size(390 * dpr, 6000 * dpr);
-      await tester.pumpAndSettle();
-      // General and Reading start open; open Appearance, Audio and Data.
-      for (final int i in <int>[1, 3, 4]) {
-        await tester.tap(
-          find
-              .descendant(
-                of: find.byType(ExpansionTile).at(i),
-                matching: find.byType(ListTile),
-              )
-              .first,
-        );
-        await tester.pumpAndSettle();
-      }
-      await tester.pumpAndSettle();
-      final double bottom = tester
-          .getBottomLeft(find.byType(SettingsGroupCard).last)
-          .dy;
-      tester.view.physicalSize = Size(390 * dpr, (bottom + 40) * dpr);
-      await tester.pumpAndSettle();
-    }
     expect(tester.takeException(), isNull);
   }
 
-  AppLocalizations l10n(WidgetTester tester) =>
-      AppLocalizations.of(tester.element(find.byType(SettingsPage)))!;
+  AppLocalizations l10n(WidgetTester tester) => AppLocalizations.of(
+    tester.element(find.byType(SettingsPage, skipOffstage: false)),
+  )!;
 
   testWidgets('shows the serif title and grouped cards', (tester) async {
     await pump(tester);
     final AppLocalizations l = l10n(tester);
     expect(find.text(l.settings), findsOneWidget);
     expect(find.text(l.general), findsOneWidget);
+    expect(find.text(l.prayerTimes), findsOneWidget);
     expect(find.text(l.appearance), findsWidgets);
   });
 
   testWidgets('every setting row is on the redesign rows, not list tiles', (
     tester,
   ) async {
-    await pump(tester, expandAll: true, height: 900);
-    // The only list tiles left are the group headers.
-    expect(
-      find.byType(ListTile).evaluate().length,
-      find.byType(ExpansionTile).evaluate().length,
-    );
+    await pump(tester, height: 900);
+    expect(find.byType(ExpansionTile), findsNothing);
+    expect(find.byType(ListTile), findsNothing);
+  });
+
+  testWidgets('reading controls update when card view is changed', (
+    tester,
+  ) async {
+    await SettingsDB().put('viewMode', true);
+    await SettingsDB().put('enableTranslation', true);
+    await pump(tester);
+    final l = l10n(tester);
+    await tester.tap(find.text(l.reading));
+    await tester.pumpAndSettle();
+    expect(find.text(l.displayTranslation), findsOneWidget);
+    await tester.tap(find.text(l.cardView));
+    await tester.pumpAndSettle();
+    expect(SettingsDB().get('viewMode'), isFalse);
+    expect(find.text(l.displayTranslation), findsNothing);
+    await SettingsDB().put('viewMode', true);
   });
 
   final List<(String, EquranColors, double, Locale)> variants =
@@ -128,7 +114,6 @@ void main() {
         colors: colors,
         scale: scale,
         locale: locale,
-        expandAll: true,
         dpr: 1.5,
       );
       await expectLater(
@@ -169,28 +154,16 @@ void main() {
         in dialogVariants) {
       testWidgets('Settings ${dialog.key} dialog golden $name', (tester) async {
         await pump(tester, colors: colors, scale: scale, locale: locale);
-        if (dialog.key.startsWith('clear') || dialog.key == 'restore') {
-          // The Data group starts closed and sits at the bottom.
-          await tester.drag(
-            find.byType(ListView).first,
-            const Offset(0, -4000),
-          );
-          await tester.pumpAndSettle();
-          await tester.tap(
-            find
-                .descendant(
-                  of: find.byType(ExpansionTile).last,
-                  matching: find.byType(ListTile),
-                )
-                .first,
-          );
-          await tester.pumpAndSettle();
-          await tester.drag(
-            find.byType(ListView).first,
-            const Offset(0, -4000),
-          );
-          await tester.pumpAndSettle();
-        }
+        final l = l10n(tester);
+        final section = switch (dialog.key) {
+          'language' => l.general,
+          'daily-goal' => l.reading,
+          _ => l.data,
+        };
+        final sectionFinder = find.text(section);
+        await tester.ensureVisible(sectionFinder);
+        await tester.tap(sectionFinder);
+        await tester.pumpAndSettle();
         await openDialogByText(tester, dialog.value);
         expect(find.byType(Dialog), findsOneWidget);
         expect(find.byType(AlertDialog), findsNothing);
@@ -206,6 +179,8 @@ void main() {
     tester,
   ) async {
     await pump(tester);
+    await tester.tap(find.text(l10n(tester).reading));
+    await tester.pumpAndSettle();
     await openDialogByText(tester, (l) => l.dailyQuranGoal);
     expect(find.byType(DailyGoalDialog), findsOneWidget);
     await tester.enterText(find.byType(TextField), '5000');

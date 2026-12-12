@@ -1,3 +1,4 @@
+import 'package:equran/l10n/app_localizations.dart';
 import 'package:equran/backend/whats_new_service.dart';
 import 'package:equran/theme/equran_colors.dart';
 import 'package:equran/theme/equran_spacing.dart';
@@ -28,8 +29,9 @@ class WhatsNewDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l = AppLocalizations.of(context)!;
     final AppRelease currentRelease =
-        release ?? WhatsNewService.instance.latestRelease;
+        release ?? WhatsNewService.instance.localizedRelease(l);
     final EquranTokens tokens = context.equranTokens;
     final EquranColors colors = context.equranColors;
 
@@ -55,7 +57,7 @@ class WhatsNewDialog extends StatelessWidget {
       maxWidth: 480,
       scrollableContent: true,
       content: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,11 +120,10 @@ class WhatsNewDialog extends StatelessWidget {
         FilledButton(
           style: readerFilledButtonStyle(context),
           onPressed: () {
-            WhatsNewService.instance.markWhatsNewSeen(currentRelease.version);
             onDismiss?.call();
             Navigator.of(context).pop();
           },
-          child: const Text('Continue'),
+          child: Text(l.continueAction),
         ),
       ],
     );

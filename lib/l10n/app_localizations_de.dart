@@ -5165,4 +5165,40 @@ class AppLocalizationsDe extends AppLocalizations {
   @override
   String get resourcesNoMatches =>
       'Keine Ressourcen entsprechen diesen Filtern.';
+
+  @override
+  String get readerStyleHeading => 'BARRIEREFREIHEIT UND STIL';
+
+  @override
+  String get readerSerif => 'Serifen';
+
+  @override
+  String get readerSans => 'Serifenlos';
+
+  @override
+  String get readerBold => 'Fett';
+
+  @override
+  String get readerHighContrast => 'Hoher Kontrast';
+
+  @override
+  String get whatsNewLabel => 'Neuigkeiten';
+
+  @override
+  String get whatsNewSubtitle => 'Aktuelle Änderungen und Fehlerbehebungen';
+
+  @override
+  String get whatsNewTitle => 'Neu in eQuran';
+
+  @override
+  String get releaseLanguage =>
+      'Wähle vereinfachtes Chinesisch in den allgemeinen Einstellungen.';
+
+  @override
+  String get releaseTypography =>
+      'Passe Schriftgröße, Stärke und Kontrast der Übersetzung in den Leseeinstellungen an.';
+
+  @override
+  String get releaseLocation =>
+      'Die Gebetszeiten können mit Offline-Daten eine Stadt in der Nähe anzeigen.';
 }

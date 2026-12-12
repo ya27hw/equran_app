@@ -5093,4 +5093,41 @@ class AppLocalizationsId extends AppLocalizations {
   @override
   String get resourcesNoMatches =>
       'Tidak ada sumber daya yang cocok dengan filter ini.';
+
+  @override
+  String get readerStyleHeading => 'AKSESIBILITAS & GAYA';
+
+  @override
+  String get readerSerif => 'Serif';
+
+  @override
+  String get readerSans => 'Sans';
+
+  @override
+  String get readerBold => 'Tebal';
+
+  @override
+  String get readerHighContrast => 'Kontras tinggi';
+
+  @override
+  String get whatsNewLabel => 'Fitur baru';
+
+  @override
+  String get whatsNewSubtitle =>
+      'Pembaruan, peningkatan, dan perbaikan terbaru';
+
+  @override
+  String get whatsNewTitle => 'Yang baru di eQuran';
+
+  @override
+  String get releaseLanguage =>
+      'Pilih bahasa Mandarin Sederhana di pengaturan umum.';
+
+  @override
+  String get releaseTypography =>
+      'Atur ukuran, ketebalan, dan kontras teks terjemahan di pengaturan membaca.';
+
+  @override
+  String get releaseLocation =>
+      'Jadwal salat kini dapat menampilkan kota terdekat dengan data luring.';
 }

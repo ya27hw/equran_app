@@ -5072,4 +5072,40 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'No resources match these filters.';
+
+  @override
+  String get readerStyleHeading => 'ACCESSIBILITY & STYLE';
+
+  @override
+  String get readerSerif => 'Serif';
+
+  @override
+  String get readerSans => 'Sans';
+
+  @override
+  String get readerBold => 'Bold';
+
+  @override
+  String get readerHighContrast => 'High Contrast';
+
+  @override
+  String get whatsNewLabel => 'What\'s New';
+
+  @override
+  String get whatsNewSubtitle => 'Recent updates, improvements and fixes';
+
+  @override
+  String get whatsNewTitle => 'What’s New in eQuran';
+
+  @override
+  String get releaseLanguage =>
+      'Choose Simplified Chinese in General settings.';
+
+  @override
+  String get releaseTypography =>
+      'Adjust translation size, weight and contrast in Reading settings.';
+
+  @override
+  String get releaseLocation =>
+      'Prayer times can now show a nearby city using offline data.';
 }

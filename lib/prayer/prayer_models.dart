@@ -236,8 +236,7 @@ class PrayerLocation {
         trimmedLabel == 'Current location' ||
         trimmedLabel == 'Current device location' ||
         trimmedLabel == 'Manual location' ||
-        trimmedLabel == 'Selected location' ||
-        _looksLikeCoordinateLabel(trimmedLabel)) {
+        trimmedLabel == 'Selected location') {
       return 'Saved location';
     }
     return trimmedLabel;
@@ -830,10 +829,4 @@ double? _readDouble(dynamic value) {
   if (value is int) return value.toDouble();
   if (value is String) return double.tryParse(value);
   return null;
-}
-
-bool _looksLikeCoordinateLabel(String value) {
-  return RegExp(
-    r'^\s*-?\d{1,2}(?:\.\d+)?\s*,\s*-?\d{1,3}(?:\.\d+)?\s*$',
-  ).hasMatch(value);
 }

@@ -18,12 +18,22 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
+
+      - name: Use pinned Java for Android builds
+        run: flutter config --jdk-dir="$JAVA_HOME"
 
       - name: Install Flutter Dependencies
-        run: flutter pub get
+        run: flutter pub get --enforce-lockfile
 
       - name: Verify dependency policy
         run: dart run tool/verify_dependency_policy.dart
@@ -108,10 +118,15 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.get_version.outputs.release_tag }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null; then
             echo "Tag ${RELEASE_TAG} already exists on origin. Skipping build/release jobs."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to check release tag ${RELEASE_TAG} (git exit ${status})." >&2
+              exit "$status"
+            fi
             echo "Tag ${RELEASE_TAG} is new. Build/release jobs will run."
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -124,9 +139,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
+
+      - name: Use pinned Java for Android builds
+        run: flutter config --jdk-dir="$JAVA_HOME"
 
       - name: Configure Android signing
         shell: bash
@@ -159,24 +184,71 @@ jobs:
       # More thorough scan using apkanalyzer
       - name: Scan with apkanalyzer
         run: |
-          for APK in build/app/outputs/flutter-apk/*.apk; do
-            RESULT=$(apkanalyzer dex packages "$APK" \
-              | grep "com.google.android.play" || true)
-            if [ -n "$RESULT" ]; then
+          shopt -s nullglob
+          apks=(build/app/outputs/flutter-apk/*.apk)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "No APKs found to scan." >&2
+            exit 1
+          fi
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          analyzer=""
+          for candidate in "$sdk_root/cmdline-tools/latest/bin/apkanalyzer" "$sdk_root"/cmdline-tools/*/bin/apkanalyzer; do
+            if [ -x "$candidate" ]; then
+              analyzer="$candidate"
+              break
+            fi
+          done
+          if [ -z "$analyzer" ]; then
+            echo "Android SDK apkanalyzer not found in $sdk_root/cmdline-tools." >&2
+            exit 1
+          fi
+          signer_candidates=("$sdk_root"/build-tools/*/apksigner)
+          signer=""
+          if [ "${#signer_candidates[@]}" -gt 0 ]; then
+            while IFS= read -r candidate; do
+              if [ -x "$candidate" ]; then
+                signer="$candidate"
+                break
+              fi
+            done < <(printf '%s\n' "${signer_candidates[@]}" | sort -Vr)
+          fi
+          if [ -z "$signer" ]; then
+            echo "Android SDK apksigner not found in $sdk_root/build-tools." >&2
+            exit 1
+          fi
+          echo "Using apkanalyzer: $analyzer"
+          echo "Using apksigner: $signer"
+          for APK in "${apks[@]}"; do
+            if ! RESULT=$("$analyzer" dex packages "$APK"); then
+              echo "APK analysis failed for $APK." >&2
+              exit 1
+            fi
+            if [[ "$RESULT" == *com.google.android.play* ]]; then
               echo "❌ FAIL: Play Core found in $APK"
-              echo "$RESULT"
+              printf '%s\n' "$RESULT" | grep -F 'com.google.android.play'
+              exit 1
+            fi
+            echo "Verifying signature for $APK"
+            if ! "$signer" verify --print-certs "$APK"; then
+              echo "APK signature verification failed for $APK." >&2
               exit 1
             fi
           done
-          echo "✅ PASS: Clean APK"
+          echo "✅ PASS: Clean, verified APKs"
 
       - name: Upload Android Artifact
         uses: actions/upload-artifact@v4
         with:
           name: android-apk-split
-          path: |
-            build/app/outputs/flutter-apk/app-*-release.apk
-            build/app/outputs/bundle/release/app-release.aab
+          path: build/app/outputs/flutter-apk/app-*-release.apk
+          if-no-files-found: error
+
+      - name: Keep the app bundle separate from the public APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-bundle
+          path: build/app/outputs/bundle/release/app-release.aab
+          if-no-files-found: error
 
       # Debug symbols are stripped from libapp.so to shrink the APK; keep them
       # to symbolicate release stack traces (flutter symbolize).
@@ -209,9 +281,11 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.8'
+          cache: true
 
       - run: flutter config --enable-linux-desktop
-      - run: flutter pub get
+      - run: flutter pub get --enforce-lockfile
       - run: flutter build linux --release
 
       - name: Package Linux Build
@@ -239,9 +313,18 @@ jobs:
         with:
           path: dist
 
+      - name: Check all expected downloads before publishing
+        run: |
+          for abi in arm64-v8a armeabi-v7a x86_64; do
+            test -s "dist/android-apk-split/app-$abi-release.apk"
+          done
+          unzip -tq dist/linux-bundle/linux-release.zip
+
       - name: Create or Update Release
         uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
+          target_commitish: ${{ github.sha }}
           tag_name: ${{ needs.version.outputs.release_tag }}
           name: ${{ needs.version.outputs.release_name }}
           prerelease: ${{ needs.version.outputs.prerelease }}

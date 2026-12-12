@@ -2513,5 +2513,16 @@
   "resourceFilterType": "نوع",
   "resourceViewByType": "بر اساس نوع",
   "resourceViewNone": "بدون گروه‌بندی",
-  "resourcesNoMatches": "هیچ منبعی با این فیلترها مطابقت ندارد."
+  "resourcesNoMatches": "هیچ منبعی با این فیلترها مطابقت ندارد.",
+  "readerStyleHeading": "دسترس‌پذیری و سبک",
+  "readerSerif": "سریف",
+  "readerSans": "بدون سریف",
+  "readerBold": "ضخیم",
+  "readerHighContrast": "کنتراست بالا",
+  "whatsNewLabel": "تازه‌ها",
+  "whatsNewSubtitle": "آخرین تغییرات، بهبودها و رفع اشکال‌ها",
+  "whatsNewTitle": "تازه‌های eQuran",
+  "releaseLanguage": "چینی ساده‌شده را در تنظیمات عمومی انتخاب کنید.",
+  "releaseTypography": "اندازه، ضخامت و کنتراست متن ترجمه را در تنظیمات مطالعه تغییر دهید.",
+  "releaseLocation": "اوقات نماز اکنون با داده‌های آفلاین شهری نزدیک را نشان می‌دهد."
 }

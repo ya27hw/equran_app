@@ -218,6 +218,21 @@ class HijriCalendar {
     'ذی‌الحجه',
   ];
 
+  static const List<String> _monthNamesChinese = <String>[
+    '穆哈兰月',
+    '色法尔月',
+    '赖比尔·敖外鲁月',
+    '赖比尔·阿色尼月',
+    '主马达·敖外鲁月',
+    '主马达·阿色尼月',
+    '赖哲卜月',
+    '舍尔巴乃月',
+    '斋月',
+    '闪瓦鲁月',
+    '都尔喀尔德月',
+    '都尔希哲月',
+  ];
+
   String get monthName => monthNames[hMonth - 1];
   String get monthNameArabic => monthNamesArabic[hMonth - 1];
 
@@ -229,6 +244,7 @@ class HijriCalendar {
       'id' => _monthNamesIndonesian,
       'bn' => _monthNamesBengali,
       'de' => _monthNamesGerman,
+      'zh' => _monthNamesChinese,
       'ur' => _monthNamesUrdu,
       'fa' => _monthNamesFarsi,
       'ar' => monthNamesArabic,

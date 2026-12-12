@@ -105,6 +105,9 @@ String localizedLocationLabel(AppLocalizations l10n, PrayerLocation location) {
 /// [PrayerLocation.cityLabel] with the same localized fallback.
 String localizedCityLabel(AppLocalizations l10n, PrayerLocation location) {
   final String label = localizedLocationLabel(l10n, location);
+  if (RegExp(r'^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$').hasMatch(label)) {
+    return label;
+  }
   final String first = label.split(RegExp('[,،]')).first.trim();
   return first.isEmpty ? label : first;
 }

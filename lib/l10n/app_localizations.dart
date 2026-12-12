@@ -13,6 +13,7 @@ import 'app_localizations_fa.dart';
 import 'app_localizations_id.dart';
 import 'app_localizations_tr.dart';
 import 'app_localizations_ur.dart';
+import 'app_localizations_zh.dart';
 
 // ignore_for_file: type=lint
 
@@ -108,6 +109,7 @@ abstract class AppLocalizations {
     Locale('id'),
     Locale('tr'),
     Locale('ur'),
+    Locale('zh'),
   ];
 
   /// No description provided for @appTitle.
@@ -8882,6 +8884,72 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No resources match these filters.'**
   String get resourcesNoMatches;
+
+  /// No description provided for @readerStyleHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'ACCESSIBILITY & STYLE'**
+  String get readerStyleHeading;
+
+  /// No description provided for @readerSerif.
+  ///
+  /// In en, this message translates to:
+  /// **'Serif'**
+  String get readerSerif;
+
+  /// No description provided for @readerSans.
+  ///
+  /// In en, this message translates to:
+  /// **'Sans'**
+  String get readerSans;
+
+  /// No description provided for @readerBold.
+  ///
+  /// In en, this message translates to:
+  /// **'Bold'**
+  String get readerBold;
+
+  /// No description provided for @readerHighContrast.
+  ///
+  /// In en, this message translates to:
+  /// **'High Contrast'**
+  String get readerHighContrast;
+
+  /// No description provided for @whatsNewLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What\'s New'**
+  String get whatsNewLabel;
+
+  /// No description provided for @whatsNewSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent updates, improvements and fixes'**
+  String get whatsNewSubtitle;
+
+  /// No description provided for @whatsNewTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'What’s New in eQuran'**
+  String get whatsNewTitle;
+
+  /// No description provided for @releaseLanguage.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose Simplified Chinese in General settings.'**
+  String get releaseLanguage;
+
+  /// No description provided for @releaseTypography.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjust translation size, weight and contrast in Reading settings.'**
+  String get releaseTypography;
+
+  /// No description provided for @releaseLocation.
+  ///
+  /// In en, this message translates to:
+  /// **'Prayer times can now show a nearby city using offline data.'**
+  String get releaseLocation;
 }
 
 class _AppLocalizationsDelegate
@@ -8903,6 +8971,7 @@ class _AppLocalizationsDelegate
     'id',
     'tr',
     'ur',
+    'zh',
   ].contains(locale.languageCode);
 
   @override
@@ -8928,6 +8997,8 @@ AppLocalizations lookupAppLocalizations(Locale locale) {
       return AppLocalizationsTr();
     case 'ur':
       return AppLocalizationsUr();
+    case 'zh':
+      return AppLocalizationsZh();
   }
 
   throw FlutterError(

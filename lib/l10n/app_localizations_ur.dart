@@ -5084,4 +5084,39 @@ class AppLocalizationsUr extends AppLocalizations {
 
   @override
   String get resourcesNoMatches => 'ان فلٹرز سے کوئی وسیلہ مطابقت نہیں رکھتا۔';
+
+  @override
+  String get readerStyleHeading => 'رسائی اور انداز';
+
+  @override
+  String get readerSerif => 'سیرف';
+
+  @override
+  String get readerSans => 'بغیر سیرف';
+
+  @override
+  String get readerBold => 'جلی';
+
+  @override
+  String get readerHighContrast => 'زیادہ تضاد';
+
+  @override
+  String get whatsNewLabel => 'نیا کیا ہے؟';
+
+  @override
+  String get whatsNewSubtitle => 'حالیہ تبدیلیاں، بہتری اور اصلاحات';
+
+  @override
+  String get whatsNewTitle => 'eQuran میں نیا کیا ہے؟';
+
+  @override
+  String get releaseLanguage => 'عمومی ترتیبات میں آسان چینی زبان منتخب کریں۔';
+
+  @override
+  String get releaseTypography =>
+      'مطالعے کی ترتیبات میں ترجمے کے حروف کا سائز، موٹائی اور تضاد بدلیں۔';
+
+  @override
+  String get releaseLocation =>
+      'نماز کے اوقات میں اب آف لائن معلومات سے قریبی شہر دکھایا جا سکتا ہے۔';
 }

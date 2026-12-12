@@ -1,5 +1,14 @@
 # Changelog
 
+## 4.0.0 (build 110)
+
+- Choose Simplified Chinese in Settings → General → Language. This changes the interface and keeps the original Quran text intact.
+- Adjust translation size, weight and contrast under Reading. The default size is now 18 and saved preferences are preserved.
+- Find settings by category and use wider layouts for prayer cards and shortcuts on foldables and tablets.
+- See a nearby place name for prayer times using offline Natural Earth data. The device coordinates still determine the calculation.
+- Read update highlights once after an update or open them again from More.
+- Includes the redesigned reader, memorization tools, prayer screens and library introduced in the version 4 previews.
+
 ## 4.0.0-beta.3 (build 107)
 
 Build-only update for F-Droid. There are no changes to the app itself.
