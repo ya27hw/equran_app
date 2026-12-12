@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:equran/l10n/app_localizations_zh.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Keys that replaced hard-coded English strings (the "legacy English-only"
@@ -168,6 +169,12 @@ void main() {
         reason: '$locale has keys the template lacks',
       );
     }
+  });
+
+  test('Chinese duration does not display the English plural suffix', () {
+    final AppLocalizationsZh chinese = AppLocalizationsZh();
+    expect(chinese.hifzCompletedInMinutes(1, ''), '用时 1 分钟');
+    expect(chinese.hifzCompletedInMinutes(2, 's'), '用时 2 分钟');
   });
 
   test('Chinese translations preserve all template arguments', () {

@@ -853,7 +853,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get middleOfNight => '半夜';
 
   @override
-  String get lastThirdStarts => '后半夜三分之一开始';
+  String get lastThirdStarts => '夜晚最后三分之一开始';
 
   @override
   String get useCurrentLocation => '使用当前位置';
@@ -2967,7 +2967,11 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String hifzCompletedInMinutes(int minutes, String plural) {
-    return '用时 $minutes 分钟$plural';
+    String _temp0 = intl.Intl.selectLogic(plural, {
+      's': '用时 $minutes 分钟',
+      'other': '用时 $minutes 分钟',
+    });
+    return '$_temp0';
   }
 
   @override
@@ -3959,7 +3963,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get businessHint => '按现价计算的库存及贸易商品';
 
   @override
-  String get agricultureHint => '农作物与农产品（适用 5% 至 10% 的税率）';
+  String get agricultureHint => '农作物与农产品（适用 5% 至 10% 的天课率）';
 
   @override
   String get otherHint => '其他应缴天课的资产';
@@ -4332,10 +4336,10 @@ class AppLocalizationsZh extends AppLocalizations {
   String get occasionTasuaFast => '穆哈兰姆月初九斋戒';
 
   @override
-  String get occasionAyyamAlBid => '白昼日（月中三日）';
+  String get occasionAyyamAlBid => '月中三日';
 
   @override
-  String get occasionAyyamAlBidFasting => '白昼日（月中三日斋戒）';
+  String get occasionAyyamAlBidFasting => '月中三日（斋戒）';
 
   @override
   String get occasionRecommendedFastingDay => '建议斋戒日';
