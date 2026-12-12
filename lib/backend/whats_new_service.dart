@@ -36,23 +36,23 @@ class WhatsNewService {
   AppRelease get latestRelease => localizedRelease(AppLocalizationsEn());
 
   AppRelease localizedRelease(AppLocalizations l) => AppRelease(
-    version: '4.0.0',
+    version: '4.0.1',
     title: l.whatsNewTitle,
     highlights: [
       ReleaseHighlight(
-        icon: Icons.translate_rounded,
-        title: l.language,
-        description: l.releaseLanguage,
+        icon: Icons.savings_outlined,
+        title: l.zakatSimple,
+        description: l.zakatSalaryGuide,
       ),
       ReleaseHighlight(
-        icon: Icons.text_fields_rounded,
-        title: l.translationTextSize,
-        description: l.releaseTypography,
+        icon: Icons.calculate_outlined,
+        title: l.zakatAdvanced,
+        description: l.zakatAssetsGuide,
       ),
       ReleaseHighlight(
-        icon: Icons.location_on_outlined,
-        title: l.prayerTimes,
-        description: l.releaseLocation,
+        icon: Icons.currency_exchange,
+        title: l.selectCurrency,
+        description: '155 · AED, OMR, INR, USD, EUR…',
       ),
     ],
   );

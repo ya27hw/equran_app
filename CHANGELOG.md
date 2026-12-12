@@ -1,5 +1,20 @@
 # Changelog
 
+## 4.0.1 (build 111)
+
+**Zakat now opens in Simple mode.** Choose your currency and enter the cash and bank savings you have on your annual Zakat date, including what you saved from your salary. You can enter eligible debts separately. The calculator shows your net savings, the chosen minimum threshold (nisab) and the estimated amount due.
+
+**Advanced mode** adds gold and silver by weight, investments, business inventory, agricultural produce and other assets. Property bought for resale goes under inventory. Switching back to Simple leaves advanced entries out of the total and keeps them available while the form is open. The crop estimate uses a fixed 5% and the cash threshold. Livestock is excluded. Check agricultural and livestock obligations separately with a qualified adviser.
+
+**Prices and currencies**
+
+- Search 155 currency codes, including AED, OMR, SAR, INR and PKR. Choose the currency before entering amounts. Changing it updates the metal prices and treats your entries as amounts in the newly selected currency.
+- Gold and silver now load independently from Gold API. For currencies other than USD, the app converts each price per gram using a dated daily exchange rate. Your balances stay on your device.
+- If a request fails, check the last known price and date for that currency or enter both prices manually. With no usable prices the calculator leaves the result undecided. Changing currency clears manual prices.
+- Saved calculations display their recorded currency, even if you later choose another one.
+
+**Already on 4.0.0?** Install this update or reload the web app, open Zakat and select your currency. No need to re-enter saved history.
+
 ## 4.0.0 (build 110)
 
 - Choose Simplified Chinese in Settings → General → Language. This changes the interface and keeps the original Quran text intact.

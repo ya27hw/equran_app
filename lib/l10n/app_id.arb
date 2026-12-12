@@ -1,4 +1,9 @@
 {
+  "zakatSimple": "Sederhana",
+  "zakatAdvanced": "Lanjutan",
+  "zakatSavings": "Tunai dan tabungan",
+  "zakatSalaryGuide": "Pada tanggal zakat tahunan, masukkan uang tunai dan saldo bank termasuk sisa gaji yang ditabung. Jangan masukkan seluruh gaji. Kurangi hanya utang yang memenuhi syarat.",
+  "zakatAssetsGuide": "Masukkan properti untuk dijual kembali dalam stok dagang. Kecualikan rumah pribadi. Estimasi panen memakai 5% dan nisab uang. Periksa aturan pertanian secara terpisah.",
   "@@locale": "id",
   "@dailyQuranGoalSubtitle": {
     "placeholders": {

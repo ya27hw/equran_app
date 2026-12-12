@@ -9,6 +9,23 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get zakatSimple => 'Einfach';
+
+  @override
+  String get zakatAdvanced => 'Erweitert';
+
+  @override
+  String get zakatSavings => 'Bargeld und Ersparnisse';
+
+  @override
+  String get zakatSalaryGuide =>
+      'Gib am jährlichen Zakat-Tag Bargeld und Kontoguthaben einschließlich gespartem Lohn ein. Lass das volle Gehalt weg. Ziehe nur zulässige Schulden ab.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'Zum Wiederverkauf gekaufte Immobilien gehören zum Warenbestand. Das Eigenheim bleibt außen vor. Für Ernten gelten hier pauschal 5 % und die Geldschwelle. Prüfe die Agrarregeln separat.';
+
+  @override
   String get appTitle => 'eQuran';
 
   @override

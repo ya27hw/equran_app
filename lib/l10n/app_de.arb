@@ -1,4 +1,9 @@
 {
+  "zakatSimple": "Einfach",
+  "zakatAdvanced": "Erweitert",
+  "zakatSavings": "Bargeld und Ersparnisse",
+  "zakatSalaryGuide": "Gib am jährlichen Zakat-Tag Bargeld und Kontoguthaben einschließlich gespartem Lohn ein. Lass das volle Gehalt weg. Ziehe nur zulässige Schulden ab.",
+  "zakatAssetsGuide": "Zum Wiederverkauf gekaufte Immobilien gehören zum Warenbestand. Das Eigenheim bleibt außen vor. Für Ernten gelten hier pauschal 5 % und die Geldschwelle. Prüfe die Agrarregeln separat.",
   "@@locale": "de",
   "appTitle": "eQuran",
   "home": "Heim",

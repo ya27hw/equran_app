@@ -9,6 +9,23 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get zakatSimple => '简易';
+
+  @override
+  String get zakatAdvanced => '高级';
+
+  @override
+  String get zakatSavings => '现金和储蓄';
+
+  @override
+  String get zakatSalaryGuide =>
+      '在每年的天课日，输入手头现金和银行余额，包括存下的工资。无需填写全部工资。只扣除符合条件的债务。';
+
+  @override
+  String get zakatAssetsGuide =>
+      '为转售而购买的房产计入商品库存，自住房除外。农作物估算采用 5% 和现金起征额。请另行核实农业天课规则。';
+
+  @override
   String get appTitle => 'eQuran';
 
   @override

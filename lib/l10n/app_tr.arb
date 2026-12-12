@@ -1,4 +1,9 @@
 {
+  "zakatSimple": "Basit",
+  "zakatAdvanced": "Gelişmiş",
+  "zakatSavings": "Nakit ve birikim",
+  "zakatSalaryGuide": "Yıllık zekât gününde maaşınızdan biriktirdiğiniz tutar dahil nakit ve banka bakiyenizi girin. Maaşın tamamını girmeyin. Yalnızca uygun borçları düşün.",
+  "zakatAssetsGuide": "Satmak için alınan mülkü ticari mallara ekleyin. Evinizi hariç tutun. Mahsul tahmini %5 ve nakit nisabını kullanır. Tarım hükümlerini ayrıca kontrol edin.",
   "@@locale": "tr",
   "@dailyQuranGoalSubtitle": {
     "placeholders": {

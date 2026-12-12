@@ -320,6 +320,15 @@ jobs:
           done
           unzip -tq dist/linux-bundle/linux-release.zip
 
+      - name: Find upgrade notes for this version
+        id: notes
+        env:
+          VERSION: ${{ needs.version.outputs.release_version }}
+        run: |
+          if test -f "docs/releases/$VERSION.md"; then
+            echo "path=docs/releases/$VERSION.md" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Create or Update Release
         uses: softprops/action-gh-release@v2
         with:
@@ -329,6 +338,7 @@ jobs:
           name: ${{ needs.version.outputs.release_name }}
           prerelease: ${{ needs.version.outputs.prerelease }}
           make_latest: ${{ needs.version.outputs.make_latest }}
+          body_path: ${{ steps.notes.outputs.path }}
           generate_release_notes: true
           files: |
             dist/android-apk-split/app-*-release.apk

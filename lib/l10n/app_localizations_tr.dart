@@ -9,6 +9,23 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get zakatSimple => 'Basit';
+
+  @override
+  String get zakatAdvanced => 'Gelişmiş';
+
+  @override
+  String get zakatSavings => 'Nakit ve birikim';
+
+  @override
+  String get zakatSalaryGuide =>
+      'Yıllık zekât gününde maaşınızdan biriktirdiğiniz tutar dahil nakit ve banka bakiyenizi girin. Maaşın tamamını girmeyin. Yalnızca uygun borçları düşün.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'Satmak için alınan mülkü ticari mallara ekleyin. Evinizi hariç tutun. Mahsul tahmini %5 ve nakit nisabını kullanır. Tarım hükümlerini ayrıca kontrol edin.';
+
+  @override
   String get appTitle => 'e-Kur\'an';
 
   @override

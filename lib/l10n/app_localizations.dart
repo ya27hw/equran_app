@@ -112,6 +112,36 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @zakatSimple.
+  ///
+  /// In en, this message translates to:
+  /// **'Simple'**
+  String get zakatSimple;
+
+  /// No description provided for @zakatAdvanced.
+  ///
+  /// In en, this message translates to:
+  /// **'Advanced'**
+  String get zakatAdvanced;
+
+  /// No description provided for @zakatSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Cash and savings'**
+  String get zakatSavings;
+
+  /// No description provided for @zakatSalaryGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'On your annual Zakat date, enter what you still have in cash and bank accounts, including saved pay. Skip your full salary. Deduct only eligible debts.'**
+  String get zakatSalaryGuide;
+
+  /// No description provided for @zakatAssetsGuide.
+  ///
+  /// In en, this message translates to:
+  /// **'Include property bought for resale under business inventory, excluding your home. The crop estimate assumes 5% and uses the same threshold as cash. Check farm rules separately.'**
+  String get zakatAssetsGuide;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

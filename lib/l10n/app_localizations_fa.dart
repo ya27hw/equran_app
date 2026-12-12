@@ -9,6 +9,23 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get zakatSimple => 'ساده';
+
+  @override
+  String get zakatAdvanced => 'پیشرفته';
+
+  @override
+  String get zakatSavings => 'نقد و پس‌انداز';
+
+  @override
+  String get zakatSalaryGuide =>
+      'در تاریخ سالانه زکات، پول نقد و موجودی بانک از جمله پس‌انداز حقوق را وارد کنید، نه کل حقوق. فقط بدهی مجاز را کم کنید.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'ملک خریداری‌شده برای فروش مجدد را در کالای تجاری بیاورید و خانه خود را کنار بگذارید. برآورد محصول با ۵٪ و نصاب نقد است. احکام کشاورزی را جدا بررسی کنید.';
+
+  @override
   String get appTitle => 'eQuran';
 
   @override

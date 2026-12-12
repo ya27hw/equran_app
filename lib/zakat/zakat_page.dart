@@ -3,7 +3,7 @@ import 'dart:math' as math;
 
 import 'package:equran/backend/settings_db.dart';
 import 'package:equran/theme/equran_spacing.dart';
-import 'package:equran/widgets/app_selection_dialog.dart';
+
 import 'package:equran/widgets/reader_sheet_chrome.dart';
 import 'package:equran/widgets/settings_sheet_chrome.dart';
 import 'package:equran/widgets/redesign/design_icon.dart';
@@ -158,10 +158,15 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
   final TextEditingController _liabilitiesController = TextEditingController();
 
   // Price States
-  double _goldPrice = 75.80; // default/fallback gold price per gram in USD
-  double _silverPrice = 0.95; // default/fallback silver price per gram in USD
-  String _ratesCurrency = 'USD';
-  late final MetalsLiveRateProvider _metalRateProvider;
+  double _goldPrice = 0;
+  double _silverPrice = 0;
+  String _ratesCurrency = '';
+  int _request = 0;
+  bool _advanced = false;
+  final _extra = {
+    for (final c in ZakatCategory.values) c: TextEditingController(),
+  };
+  late final SpotRateProvider _metalRateProvider;
   bool _isLoadingPrice = false;
   String _priceStatus = '';
 
@@ -195,7 +200,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
   @override
   void initState() {
     super.initState();
-    _metalRateProvider = MetalsLiveRateProvider();
+    _metalRateProvider = SpotRateProvider();
     final dynamic savedCurrency = SettingsDB().get('zakat_currency');
     _baseCurrency = savedCurrency is String && savedCurrency.isNotEmpty
         ? savedCurrency
@@ -223,13 +228,17 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
     _goldController.dispose();
     _silverController.dispose();
     _liabilitiesController.dispose();
+    for (final controller in _extra.values) {
+      controller.dispose();
+    }
     _metalRateProvider.close();
     super.dispose();
   }
 
   void _restoreCachedMetalRates() {
     final MetalRateSnapshot? cached = MetalRateSnapshot.fromMap(
-      SettingsDB().get('zakat_metal_rates'),
+      SettingsDB().get('zakat_metal_rates_$_baseCurrency') ??
+          SettingsDB().get('zakat_metal_rates'),
     );
     if (cached == null || cached.currency != _baseCurrency) return;
     _goldPrice = cached.goldPricePerGram;
@@ -238,6 +247,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
   }
 
   Future<void> _fetchLiveMetalPrices() async {
+    final request = ++_request;
     setState(() {
       _isLoadingPrice = true;
       if (mounted) {
@@ -253,8 +263,16 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       final MetalRateSnapshot snapshot = await _metalRateProvider.fetch(
         currency: _baseCurrency,
       );
-      await SettingsDB().put('zakat_metal_rates', snapshot.toMap());
-      if (!mounted) return;
+      if (!mounted || request != _request) return;
+      try {
+        await SettingsDB().put(
+          'zakat_metal_rates_$_baseCurrency',
+          snapshot.toMap(),
+        );
+      } catch (_) {
+        /* Storage can be disabled on web. */
+      }
+      if (!mounted || request != _request) return;
       setState(() {
         _goldPrice = snapshot.goldPricePerGram;
         _silverPrice = snapshot.silverPricePerGram;
@@ -264,8 +282,10 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       });
       return;
     } catch (_) {
+      if (!mounted || request != _request) return;
       final MetalRateSnapshot? cached = MetalRateSnapshot.fromMap(
-        SettingsDB().get('zakat_metal_rates'),
+        SettingsDB().get('zakat_metal_rates_$_baseCurrency') ??
+            SettingsDB().get('zakat_metal_rates'),
       );
       if (cached != null && cached.currency == _baseCurrency && mounted) {
         final MetalRateSnapshot stale = cached.copyWith(isStale: true);
@@ -286,8 +306,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       _ratesCurrency = '';
       _goldPrice = 0;
       _silverPrice = 0;
-      _priceStatus =
-          '${AppLocalizations.of(context)?.ratesSyncOffline ?? 'Market offline. Enter independent rates manually.'} ($_baseCurrency)';
+      _priceStatus = '${localizations.zakatNisabNeedsRates} ($_baseCurrency)';
     });
   }
 
@@ -331,7 +350,9 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
   }
 
   String _formatAmount(double amount) {
-    return '$_currencySymbol${amount.toStringAsFixed(2)}';
+    final digits =
+        NumberFormat.currency(name: _baseCurrency).decimalDigits ?? 2;
+    return '$_currencySymbol${amount.toStringAsFixed(digits)}';
   }
 
   /// Returns the complete rich computation using modern categories + legacy fields.
@@ -346,59 +367,62 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       items.add(ZakatLineItem(category: ZakatCategory.cash, amount: cash));
     }
 
-    // Gold (modern + legacy)
-    double goldValue = _categoryAmounts[ZakatCategory.gold] ?? 0.0;
-    final double legacyGoldGrams = _convertToGrams(
-      double.tryParse(_goldController.text) ?? 0.0,
-      _goldUnit,
-    );
-    goldValue += legacyGoldGrams * _effectiveGoldPrice;
-    if (goldValue > 0) {
-      items.add(ZakatLineItem(category: ZakatCategory.gold, amount: goldValue));
-    }
-
-    // Silver
-    double silverValue = _categoryAmounts[ZakatCategory.silver] ?? 0.0;
-    final double legacySilverGrams = _convertToGrams(
-      double.tryParse(_silverController.text) ?? 0.0,
-      _silverUnit,
-    );
-    silverValue += legacySilverGrams * _effectiveSilverPrice;
-    if (silverValue > 0) {
-      items.add(
-        ZakatLineItem(category: ZakatCategory.silver, amount: silverValue),
+    if (_advanced) {
+      // Gold (modern + legacy)
+      double goldValue = _categoryAmounts[ZakatCategory.gold] ?? 0.0;
+      final double legacyGoldGrams = _convertToGrams(
+        double.tryParse(_goldController.text) ?? 0.0,
+        _goldUnit,
       );
-    }
+      goldValue += legacyGoldGrams * _effectiveGoldPrice;
+      if (goldValue > 0) {
+        items.add(
+          ZakatLineItem(category: ZakatCategory.gold, amount: goldValue),
+        );
+      }
 
-    // Investments
-    final double inv =
-        (_categoryAmounts[ZakatCategory.investments] ?? 0) +
-        (double.tryParse(_investmentsController.text) ?? 0.0);
-    if (inv > 0) {
-      items.add(
-        ZakatLineItem(category: ZakatCategory.investments, amount: inv),
+      // Silver
+      double silverValue = _categoryAmounts[ZakatCategory.silver] ?? 0.0;
+      final double legacySilverGrams = _convertToGrams(
+        double.tryParse(_silverController.text) ?? 0.0,
+        _silverUnit,
       );
-    }
+      silverValue += legacySilverGrams * _effectiveSilverPrice;
+      if (silverValue > 0) {
+        items.add(
+          ZakatLineItem(category: ZakatCategory.silver, amount: silverValue),
+        );
+      }
 
-    // Business
-    final double biz = _categoryAmounts[ZakatCategory.business] ?? 0.0;
-    if (biz > 0) {
-      items.add(ZakatLineItem(category: ZakatCategory.business, amount: biz));
-    }
+      // Investments
+      final double inv =
+          (_categoryAmounts[ZakatCategory.investments] ?? 0) +
+          (double.tryParse(_investmentsController.text) ?? 0.0);
+      if (inv > 0) {
+        items.add(
+          ZakatLineItem(category: ZakatCategory.investments, amount: inv),
+        );
+      }
 
-    // Agriculture + Other
-    final double agri = _categoryAmounts[ZakatCategory.agriculture] ?? 0.0;
-    if (agri > 0) {
-      items.add(
-        ZakatLineItem(category: ZakatCategory.agriculture, amount: agri),
-      );
-    }
+      // Business
+      final double biz = _categoryAmounts[ZakatCategory.business] ?? 0.0;
+      if (biz > 0) {
+        items.add(ZakatLineItem(category: ZakatCategory.business, amount: biz));
+      }
 
-    final double other = _categoryAmounts[ZakatCategory.other] ?? 0.0;
-    if (other > 0) {
-      items.add(ZakatLineItem(category: ZakatCategory.other, amount: other));
-    }
+      // Agriculture + Other
+      final double agri = _categoryAmounts[ZakatCategory.agriculture] ?? 0.0;
+      if (agri > 0) {
+        items.add(
+          ZakatLineItem(category: ZakatCategory.agriculture, amount: agri),
+        );
+      }
 
+      final double other = _categoryAmounts[ZakatCategory.other] ?? 0.0;
+      if (other > 0) {
+        items.add(ZakatLineItem(category: ZakatCategory.other, amount: other));
+      }
+    }
     // Liabilities (deduct)
     final double liabilities =
         double.tryParse(_liabilitiesController.text) ?? 0.0;
@@ -415,7 +439,8 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
     final bool hasMetalRates =
         goldNisabValue > 0 &&
         silverNisabValue > 0 &&
-        _ratesCurrency == _baseCurrency;
+        (_ratesCurrency == _baseCurrency ||
+            (_goldPriceOverride != null && _silverPriceOverride != null));
     final double nisabThreshold = !hasMetalRates
         ? double.infinity
         : _nisabType == 'gold'
@@ -515,6 +540,62 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       color: tokens.muted,
     );
 
+    final wealthFields = <Widget>[
+      // Wealth categories.
+      _sectionLabel(l.yourWealth),
+      _buildCategoryCard(
+        category: ZakatCategory.cash,
+        controller: _cashController,
+        labelOverride: _advanced ? null : l.zakatSavings,
+        hint: _advanced ? l.cashHint : l.amountInCurrency(_baseCurrency),
+      ),
+      if (_advanced) ...[
+        _buildCategoryCard(
+          category: ZakatCategory.gold,
+          controller: _goldController,
+          suffix: ZakatUnitPicker(
+            value: _goldUnit,
+            onChanged: (String v) => setState(() => _goldUnit = v),
+          ),
+          hint: l.goldHint,
+        ),
+        _buildCategoryCard(
+          category: ZakatCategory.silver,
+          controller: _silverController,
+          suffix: ZakatUnitPicker(
+            value: _silverUnit,
+            onChanged: (String v) => setState(() => _silverUnit = v),
+          ),
+        ),
+        _buildCategoryCard(
+          category: ZakatCategory.investments,
+          controller: _investmentsController,
+          hint: l.investmentsHint,
+        ),
+        _buildModernCategoryInput(
+          category: ZakatCategory.business,
+          hint: l.businessHint,
+        ),
+        _buildLivestockCard(),
+        _buildModernCategoryInput(
+          category: ZakatCategory.agriculture,
+          hint: l.amountInCurrency(_baseCurrency),
+        ),
+        _buildModernCategoryInput(
+          category: ZakatCategory.other,
+          hint: l.otherHint,
+        ),
+      ],
+      _buildCategoryCard(
+        category: null,
+        controller: _liabilitiesController,
+        labelOverride: l.liabilitiesDeduct,
+        hint: l.liabilitiesHint,
+        isDeduction: true,
+      ),
+
+      const SizedBox(height: 12),
+    ];
     return ListView(
       padding: const EdgeInsets.fromLTRB(
         EquranSpacing.pagePadding,
@@ -532,6 +613,31 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
         ),
         const SizedBox(height: 16),
 
+        Wrap(
+          spacing: 10,
+          children: [
+            ChoiceChip(
+              label: Text(l.zakatSimple),
+              selected: !_advanced,
+              onSelected: (_) => setState(() => _advanced = false),
+            ),
+            ChoiceChip(
+              label: Text(l.zakatAdvanced),
+              selected: _advanced,
+              onSelected: (_) => setState(() => _advanced = true),
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Text(_advanced ? l.zakatAssetsGuide : l.zakatSalaryGuide),
+        const SizedBox(height: 16),
+        ZakatCurrencyButton(
+          label: l.currency,
+          currency: _baseCurrency,
+          onPressed: _showCurrencyPicker,
+        ),
+        const SizedBox(height: 10),
+        if (!_advanced) ...wealthFields,
         // Live market rates and manual overrides.
         ZakatCard(
           icon: const DesignIcon('bars'),
@@ -553,12 +659,6 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: <Widget>[
-              ZakatCurrencyButton(
-                label: l.currency,
-                currency: _baseCurrency,
-                onPressed: _showCurrencyPicker,
-              ),
-              const SizedBox(height: 10),
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
@@ -566,7 +666,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
                     child: ZakatRateTile(
                       label: l.zakatCategoryGold,
                       value:
-                          '$_currencySymbol${_effectiveGoldPrice.toStringAsFixed(2)}/g',
+                          '$_currencySymbol${_effectiveGoldPrice.toStringAsFixed(4)}/g',
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -574,13 +674,16 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
                     child: ZakatRateTile(
                       label: l.zakatCategorySilver,
                       value:
-                          '$_currencySymbol${_effectiveSilverPrice.toStringAsFixed(2)}/g',
+                          '$_currencySymbol${_effectiveSilverPrice.toStringAsFixed(4)}/g',
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 12),
-              Text(_priceStatus, style: captionStyle),
+              Text(
+                _goldPriceOverride != null ? l.overridePrices : _priceStatus,
+                style: captionStyle,
+              ),
               const SizedBox(height: 4),
               Text(l.zakatDisclaimer, style: captionStyle),
               const SizedBox(height: 12),
@@ -651,57 +754,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
 
         const SizedBox(height: 24),
 
-        // Wealth categories.
-        _sectionLabel(l.yourWealth),
-        _buildCategoryCard(
-          category: ZakatCategory.cash,
-          controller: _cashController,
-          hint: l.cashHint,
-        ),
-        _buildCategoryCard(
-          category: ZakatCategory.gold,
-          controller: _goldController,
-          suffix: ZakatUnitPicker(
-            value: _goldUnit,
-            onChanged: (String v) => setState(() => _goldUnit = v),
-          ),
-          hint: l.goldHint,
-        ),
-        _buildCategoryCard(
-          category: ZakatCategory.silver,
-          controller: _silverController,
-          suffix: ZakatUnitPicker(
-            value: _silverUnit,
-            onChanged: (String v) => setState(() => _silverUnit = v),
-          ),
-        ),
-        _buildCategoryCard(
-          category: ZakatCategory.investments,
-          controller: _investmentsController,
-          hint: l.investmentsHint,
-        ),
-        _buildModernCategoryInput(
-          category: ZakatCategory.business,
-          hint: l.businessHint,
-        ),
-        _buildLivestockCard(),
-        _buildModernCategoryInput(
-          category: ZakatCategory.agriculture,
-          hint: l.agricultureHint,
-        ),
-        _buildModernCategoryInput(
-          category: ZakatCategory.other,
-          hint: l.otherHint,
-        ),
-        _buildCategoryCard(
-          category: null,
-          controller: _liabilitiesController,
-          labelOverride: l.liabilitiesDeduct,
-          hint: l.liabilitiesHint,
-          isDeduction: true,
-        ),
-
-        const SizedBox(height: 12),
+        if (_advanced) ...wealthFields,
 
         // Result.
         ZakatResultHero(
@@ -845,6 +898,7 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
         title: category.getLocalizedLabel(localizations),
         trailing: current > 0 ? ZakatAmountLabel(_formatAmount(current)) : null,
         child: TextField(
+          controller: _extra[category],
           keyboardType: const TextInputType.numberWithOptions(decimal: true),
           inputFormatters: <TextInputFormatter>[
             FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
@@ -884,10 +938,10 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
   void _showPriceOverrideDialog() {
     final AppLocalizations l = AppLocalizations.of(context)!;
     final TextEditingController goldCtrl = TextEditingController(
-      text: _effectiveGoldPrice.toStringAsFixed(2),
+      text: _effectiveGoldPrice.toStringAsFixed(4),
     );
     final TextEditingController silverCtrl = TextEditingController(
-      text: _effectiveSilverPrice.toStringAsFixed(2),
+      text: _effectiveSilverPrice.toStringAsFixed(4),
     );
 
     showReaderDialog<void>(
@@ -930,10 +984,19 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
           FilledButton(
             style: readerFilledButtonStyle(ctx),
             onPressed: () {
+              final prices = [
+                double.tryParse(goldCtrl.text),
+                double.tryParse(silverCtrl.text),
+              ];
+              if (prices.any((v) => v == null || !v.isFinite || v <= 0)) {
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(l.zakatNisabNeedsRates)));
+                return;
+              }
               setState(() {
                 _goldPriceOverride = double.tryParse(goldCtrl.text);
                 _silverPriceOverride = double.tryParse(silverCtrl.text);
-                _ratesCurrency = _baseCurrency;
               });
               Navigator.pop(ctx);
             },
@@ -951,16 +1014,22 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       id: id,
       date: DateTime.now(),
       cash: double.tryParse(_cashController.text) ?? 0.0,
-      investments: double.tryParse(_investmentsController.text) ?? 0.0,
-      goldGrams: _convertToGrams(
-        double.tryParse(_goldController.text) ?? 0.0,
-        _goldUnit,
-      ),
+      investments: !_advanced
+          ? 0
+          : double.tryParse(_investmentsController.text) ?? 0.0,
+      goldGrams: !_advanced
+          ? 0
+          : _convertToGrams(
+              double.tryParse(_goldController.text) ?? 0.0,
+              _goldUnit,
+            ),
       goldPrice: comp.goldPrice,
-      silverGrams: _convertToGrams(
-        double.tryParse(_silverController.text) ?? 0.0,
-        _silverUnit,
-      ),
+      silverGrams: !_advanced
+          ? 0
+          : _convertToGrams(
+              double.tryParse(_silverController.text) ?? 0.0,
+              _silverUnit,
+            ),
       silverPrice: comp.silverPrice,
       liabilities: double.tryParse(_liabilitiesController.text) ?? 0.0,
       nisabType: _nisabType,
@@ -994,6 +1063,9 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
       _silverController.clear();
       _liabilitiesController.clear();
 
+      for (final controller in _extra.values) {
+        controller.clear();
+      }
       _categoryAmounts.updateAll((_, val) => 0.0);
       _goldPriceOverride = null;
       _silverPriceOverride = null;
@@ -1002,47 +1074,222 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
 
   // ==================== CURRENCY SUPPORT ====================
 
-  static const List<String> supportedZakatCurrencies = <String>[
-    'USD',
-    'EUR',
-    'GBP',
-    'SAR',
+  static const supportedZakatCurrencies = <String>[
     'AED',
-    'IDR',
-    'INR',
-    'MYR',
-    'PKR',
-    'BDT',
-    'TRY',
-    'CAD',
+    'AFN',
+    'ALL',
+    'AMD',
+    'AOA',
+    'ARS',
     'AUD',
+    'AWG',
+    'AZN',
+    'BAM',
+    'BBD',
+    'BDT',
+    'BHD',
+    'BIF',
+    'BMD',
+    'BND',
+    'BOB',
+    'BRL',
+    'BSD',
+    'BTN',
+    'BWP',
+    'BYN',
+    'BZD',
+    'CAD',
+    'CDF',
+    'CHF',
+    'CLP',
+    'CNY',
+    'COP',
+    'CRC',
+    'CUP',
+    'CVE',
+    'CZK',
+    'DJF',
+    'DKK',
+    'DOP',
+    'DZD',
+    'EGP',
+    'ERN',
+    'ETB',
+    'EUR',
+    'FJD',
+    'FKP',
+    'GBP',
+    'GEL',
+    'GHS',
+    'GIP',
+    'GMD',
+    'GNF',
+    'GTQ',
+    'GYD',
+    'HKD',
+    'HNL',
+    'HTG',
+    'HUF',
+    'IDR',
+    'ILS',
+    'INR',
+    'IQD',
+    'IRR',
+    'ISK',
+    'JMD',
+    'JOD',
+    'JPY',
+    'KES',
+    'KGS',
+    'KHR',
+    'KMF',
+    'KPW',
+    'KRW',
+    'KWD',
+    'KYD',
+    'KZT',
+    'LAK',
+    'LBP',
+    'LKR',
+    'LRD',
+    'LSL',
+    'LYD',
+    'MAD',
+    'MDL',
+    'MGA',
+    'MKD',
+    'MMK',
+    'MNT',
+    'MOP',
+    'MRU',
+    'MUR',
+    'MVR',
+    'MWK',
+    'MXN',
+    'MYR',
+    'MZN',
+    'NAD',
+    'NGN',
+    'NIO',
+    'NOK',
+    'NPR',
+    'NZD',
+    'OMR',
+    'PAB',
+    'PEN',
+    'PGK',
+    'PHP',
+    'PKR',
+    'PLN',
+    'PYG',
+    'QAR',
+    'RON',
+    'RSD',
+    'RUB',
+    'RWF',
+    'SAR',
+    'SBD',
+    'SCR',
+    'SDG',
+    'SEK',
+    'SGD',
+    'SHP',
+    'SLE',
+    'SOS',
+    'SRD',
+    'SSP',
+    'STN',
+    'SVC',
+    'SYP',
+    'SZL',
+    'THB',
+    'TJS',
+    'TMT',
+    'TND',
+    'TOP',
+    'TRY',
+    'TTD',
+    'TWD',
+    'TZS',
+    'UAH',
+    'UGX',
+    'USD',
+    'UYU',
+    'UZS',
+    'VED',
+    'VES',
+    'VND',
+    'VUV',
+    'WST',
+    'XAF',
+    'XCD',
+    'XCG',
+    'XOF',
+    'XPF',
+    'YER',
+    'ZAR',
+    'ZMW',
+    'ZWG',
   ];
 
-  Future<void> _changeBaseCurrency(String newCurrency) async {
-    if (newCurrency == _baseCurrency) return;
-    setState(() {
-      _baseCurrency = newCurrency;
-    });
-    await SettingsDB().put('zakat_currency', newCurrency);
-    await _fetchLiveMetalPrices();
-  }
-
-  void _showCurrencyPicker() {
-    final AppLocalizations l = AppLocalizations.of(context)!;
-    showReaderDialog<String>(
+  Future<void> _showCurrencyPicker() async {
+    final l = localizations;
+    var query = '';
+    final selected = await showDialog<String>(
       context: context,
-      builder: (BuildContext ctx) => ReaderChoiceDialog<String>(
-        title: l.selectCurrency,
-        icon: const DesignIcon('calc'),
-        selectedValue: _baseCurrency,
-        options: <AppSelectionOption<String>>[
-          for (final String c in supportedZakatCurrencies)
-            AppSelectionOption<String>(value: c, title: c),
-        ],
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, update) {
+          final matches = supportedZakatCurrencies
+              .where((c) => c.contains(query))
+              .toList();
+          return AlertDialog(
+            title: Text(l.selectCurrency),
+            content: SizedBox(
+              width: 360,
+              height: 420,
+              child: Column(
+                children: [
+                  TextField(
+                    decoration: InputDecoration(
+                      labelText: l.search,
+                      hintText: 'AED, OMR, USD',
+                    ),
+                    onChanged: (v) =>
+                        update(() => query = v.trim().toUpperCase()),
+                  ),
+                  Expanded(
+                    child: ListView.builder(
+                      itemCount: matches.length,
+                      itemBuilder: (_, i) => ListTile(
+                        title: Text(matches[i]),
+                        selected: matches[i] == _baseCurrency,
+                        onTap: () => Navigator.pop(ctx, matches[i]),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: Text(l.cancel),
+              ),
+            ],
+          );
+        },
       ),
-    ).then((String? val) {
-      if (val != null) _changeBaseCurrency(val);
+    );
+    if (!mounted || selected == null || selected == _baseCurrency) return;
+    setState(() {
+      _baseCurrency = selected;
+      _goldPriceOverride = null;
+      _silverPriceOverride = null;
+      _ratesCurrency = '';
+      _restoreCachedMetalRates();
     });
+    _fetchLiveMetalPrices();
+    await SettingsDB().put('zakat_currency', selected);
   }
 
   Widget _buildHistoryTab() {
@@ -1073,27 +1320,33 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
               const SizedBox(height: 12),
           itemBuilder: (BuildContext context, int index) {
             final ZakatRecord rec = records[index];
+            final currency =
+                rec.detailsJson?['currency'] as String? ?? _baseCurrency;
+            String money(double value) => NumberFormat.currency(
+              name: currency,
+              symbol: '$currency ',
+            ).format(value);
             final String dateStr =
                 '${rec.date.day}/${rec.date.month}/${rec.date.year}';
             return ZakatHistoryCard(
               title: l.calculationOnDate(dateStr),
               rows: <(String, String)>[
-                (l.historyLiquidCash, _formatAmount(rec.cash)),
-                (l.historyInvestments, _formatAmount(rec.investments)),
+                (l.historyLiquidCash, money(rec.cash)),
+                (l.historyInvestments, money(rec.investments)),
                 (
                   l.historyGoldGrams(rec.goldGrams.toStringAsFixed(1)),
-                  _formatAmount(rec.goldGrams * rec.goldPrice),
+                  money(rec.goldGrams * rec.goldPrice),
                 ),
                 (
                   l.historySilverGrams(rec.silverGrams.toStringAsFixed(1)),
-                  _formatAmount(rec.silverGrams * rec.silverPrice),
+                  money(rec.silverGrams * rec.silverPrice),
                 ),
-                (l.historyLiabilities, '-${_formatAmount(rec.liabilities)}'),
+                (l.historyLiabilities, '-${money(rec.liabilities)}'),
               ],
               dueLabel: l.historyZakatDue,
-              dueAmount: _formatAmount(rec.zakatDue),
+              dueAmount: money(rec.zakatDue),
               paidLabel: l.zakatPaidDistributed,
-              paidAmount: _formatAmount(rec.zakatPaid),
+              paidAmount: money(rec.zakatPaid),
               deleteTooltip: l.delete,
               editTooltip: l.edit,
               onDelete: () => _confirmDeleteRecord(rec),
@@ -1127,6 +1380,8 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
 
   void _showPaidAmountDialog(BuildContext context, ZakatRecord record) {
     final AppLocalizations l = AppLocalizations.of(context)!;
+    final currency =
+        record.detailsJson?['currency'] as String? ?? _baseCurrency;
     final TextEditingController controller = TextEditingController(
       text: record.zakatPaid.toString(),
     );
@@ -1145,8 +1400,8 @@ class _ZakatCalculatorPageState extends State<ZakatCalculatorPage>
               ),
               decoration: readerInputDecoration(
                 context,
-                hint: l.enterPaidAmountInCurrency(_baseCurrency),
-              ).copyWith(prefixText: _currencySymbol),
+                hint: l.enterPaidAmountInCurrency(currency),
+              ).copyWith(prefixText: '$currency '),
             ),
           ),
           actions: <Widget>[
