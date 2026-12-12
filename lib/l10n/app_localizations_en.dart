@@ -9,6 +9,23 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get zakatSimple => 'Simple';
+
+  @override
+  String get zakatAdvanced => 'Advanced';
+
+  @override
+  String get zakatSavings => 'Cash and savings';
+
+  @override
+  String get zakatSalaryGuide =>
+      'On your annual Zakat date, enter what you still have in cash and bank accounts, including saved pay. Skip your full salary. Deduct only eligible debts.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'Include property bought for resale under business inventory, excluding your home. The crop estimate assumes 5% and uses the same threshold as cash. Check farm rules separately.';
+
+  @override
   String get appTitle => 'eQuran';
 
   @override

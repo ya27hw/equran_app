@@ -1,4 +1,9 @@
 {
+  "zakatSimple": "简易",
+  "zakatAdvanced": "高级",
+  "zakatSavings": "现金和储蓄",
+  "zakatSalaryGuide": "在每年的天课日，输入手头现金和银行余额，包括存下的工资。无需填写全部工资。只扣除符合条件的债务。",
+  "zakatAssetsGuide": "为转售而购买的房产计入商品库存，自住房除外。农作物估算采用 5% 和现金起征额。请另行核实农业天课规则。",
   "@@locale": "zh",
   "appTitle": "eQuran",
   "home": "首页",

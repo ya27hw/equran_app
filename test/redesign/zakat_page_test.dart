@@ -89,6 +89,8 @@ void main() {
 
   /// Cash, gold grams and liabilities: an eligible case.
   Future<void> fill(WidgetTester tester) async {
+    await tester.tap(find.text(l10n(tester).zakatAdvanced));
+    await tester.pumpAndSettle();
     final Finder fields = find.byType(TextField);
     await tester.enterText(fields.at(0), '12000'); // cash
     await tester.enterText(fields.at(1), '40'); // gold grams
@@ -129,8 +131,8 @@ void main() {
     // Nisab values come from the cached rates: 612.36 g silver and 87.48 g gold.
     expect(find.text('\$581.74'), findsOneWidget);
     expect(find.text('\$6630.98'), findsOneWidget);
-    expect(find.text('\$75.80/g'), findsOneWidget);
-    expect(find.text('\$0.95/g'), findsOneWidget);
+    expect(find.text('\$75.8000/g'), findsOneWidget);
+    expect(find.text('\$0.9500/g'), findsOneWidget);
     await fill(tester);
     // 12000 cash + 40 g gold, less 500 liabilities. Livestock is never counted.
     expect(find.text('\$14532.00'), findsOneWidget);
@@ -156,6 +158,8 @@ void main() {
 
   testWidgets('category names follow the locale', (tester) async {
     await pump(tester, locale: const Locale('ar'));
+    await tester.tap(find.text(l10n(tester).zakatAdvanced));
+    await tester.pumpAndSettle();
     final AppLocalizations l = l10n(tester);
     expect(find.text(l.zakatCategoryCash), findsOneWidget);
     expect(find.text(l.zakatCategoryBusiness), findsOneWidget);
@@ -415,6 +419,8 @@ void main() {
 
   testWidgets('the tola unit label is localized', (tester) async {
     await pump(tester, locale: const Locale('ar'));
+    await tester.tap(find.text(l10n(tester).zakatAdvanced));
+    await tester.pumpAndSettle();
     await tester.tap(find.byType(DropdownButton<String>).first);
     await tester.pumpAndSettle();
     expect(find.text('تولة'), findsWidgets);
@@ -431,6 +437,8 @@ void main() {
       in dialogVariants) {
     testWidgets('Zakat price override dialog golden $name', (tester) async {
       await pump(tester, colors: colors, locale: locale, height: 844);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -480));
+      await tester.pumpAndSettle();
       final Finder button = find.text(l10n(tester).overridePrices);
       await tester.ensureVisible(button);
       await tester.tap(button);
@@ -472,5 +480,38 @@ void main() {
     expect(find.text('\$612.36'), findsOneWidget);
     expect(find.text('\$8748.00'), findsOneWidget);
     expect(find.text(l10n(tester).reset), findsOneWidget);
+  });
+
+  testWidgets('simple mode counts only savings and eligible debts', (
+    tester,
+  ) async {
+    await pump(tester);
+    expect(find.byType(TextField), findsNWidgets(2));
+    await fill(tester);
+    await tester.tap(find.text(l10n(tester).zakatSimple));
+    await tester.pumpAndSettle();
+    expect(find.text('\$287.50'), findsOneWidget);
+    await tester.tap(find.text(l10n(tester).zakatAdvanced));
+    await tester.pumpAndSettle();
+    expect(find.text('\$363.30'), findsOneWidget);
+  });
+  testWidgets('search and select AED without reusing USD rates', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.tap(find.text(l10n(tester).currency));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.descendant(
+        of: find.byType(Dialog),
+        matching: find.byType(TextField),
+      ),
+      'aed',
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AED'));
+    await tester.pumpAndSettle();
+    expect(SettingsDB().get('zakat_currency'), 'AED');
+    expect(find.text(l10n(tester).zakatNisabNotChecked), findsOneWidget);
   });
 }

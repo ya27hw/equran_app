@@ -9,6 +9,23 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get zakatSimple => 'مبسّط';
+
+  @override
+  String get zakatAdvanced => 'متقدم';
+
+  @override
+  String get zakatSavings => 'النقد والمدخرات';
+
+  @override
+  String get zakatSalaryGuide =>
+      'في موعد زكاتك السنوي، أدخل ما لديك نقدًا وفي الحسابات، بما فيه ما ادخرته من راتبك، وليس الراتب كاملًا. اخصم فقط الديون الجائز خصمها.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'أدرج العقار المشترى لإعادة البيع ضمن عروض التجارة واستبعد مسكنك. تقدير المحاصيل يفترض ٥٪ ونصاب النقد نفسه. تحقّق من أحكام الزروع بشكل منفصل.';
+
+  @override
   String get appTitle => 'إي قرآن';
 
   @override

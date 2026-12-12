@@ -9,6 +9,23 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get zakatSimple => 'Sederhana';
+
+  @override
+  String get zakatAdvanced => 'Lanjutan';
+
+  @override
+  String get zakatSavings => 'Tunai dan tabungan';
+
+  @override
+  String get zakatSalaryGuide =>
+      'Pada tanggal zakat tahunan, masukkan uang tunai dan saldo bank termasuk sisa gaji yang ditabung. Jangan masukkan seluruh gaji. Kurangi hanya utang yang memenuhi syarat.';
+
+  @override
+  String get zakatAssetsGuide =>
+      'Masukkan properti untuk dijual kembali dalam stok dagang. Kecualikan rumah pribadi. Estimasi panen memakai 5% dan nisab uang. Periksa aturan pertanian secara terpisah.';
+
+  @override
   String get appTitle => 'eQuran';
 
   @override

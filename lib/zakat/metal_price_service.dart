@@ -117,100 +117,84 @@ abstract interface class MetalRateProvider {
   });
 }
 
-/// Provider for the public Metals.Live spot endpoint.
-///
-/// The endpoint supplies gold and silver as separate fields in USD per troy
-/// ounce. Currency conversion is intentionally not guessed; callers receive a
-/// failure for unsupported currencies and can use a manual or cached value.
-class MetalsLiveRateProvider implements MetalRateProvider {
-  MetalsLiveRateProvider({http.Client? client})
-    : _client = client ?? http.Client();
-
-  static const String endpoint = 'https://api.metals.live/v1/spot';
-  static const double troyOunceGrams = 31.1034768;
-
+/// Fixed public URLs only. No balance, selected currency or location is sent.
+class SpotRateProvider implements MetalRateProvider {
+  SpotRateProvider({http.Client? client}) : _client = client ?? http.Client();
   final http.Client _client;
-
   void close() => _client.close();
+
+  Future<Map<String, dynamic>> _read(String url) async {
+    final response = await _client
+        .get(Uri.parse(url))
+        .timeout(const Duration(seconds: 8));
+    if (response.statusCode != 200) {
+      throw const MetalRateException('Unavailable feed');
+    }
+    return jsonDecode(response.body) as Map<String, dynamic>;
+  }
+
+  static double _positive(dynamic value) {
+    if (value is! num || !value.isFinite || value <= 0) {
+      throw const MetalRateException('Invalid quote');
+    }
+    return value.toDouble();
+  }
 
   @override
   Future<MetalRateSnapshot> fetch({
     required String currency,
     DateTime Function()? now,
   }) async {
-    final String normalizedCurrency = currency.trim().toUpperCase();
-    if (normalizedCurrency != 'USD') {
-      throw const MetalRateException(
-        'This live provider reports USD only; no currency conversion was applied.',
-      );
+    final code = currency.trim().toUpperCase();
+    final clock = (now ?? DateTime.now)().toUtc();
+    DateTime check(String value) {
+      final t = DateTime.parse(value).toUtc();
+      if (t.isAfter(clock.add(const Duration(minutes: 10))) ||
+          clock.difference(t) > const Duration(days: 4)) {
+        throw const MetalRateException('Expired quote');
+      }
+      return t;
     }
 
-    final http.Response response;
     try {
-      response = await _client
-          .get(Uri.parse(endpoint))
-          .timeout(const Duration(seconds: 8));
+      final data = await Future.wait([
+        _read('https://api.gold-api.com/price/XAU'),
+        _read('https://api.gold-api.com/price/XAG'),
+        if (code != 'USD')
+          _read('https://latest.currency-api.pages.dev/v1/currencies/usd.json'),
+      ]);
+      double fx = 1;
+      String source = 'Gold API';
+      if (code != 'USD') {
+        final date = data.last['date'] as String;
+        check('${date}T00:00:00Z');
+        fx = _positive(data.last['usd'][code.toLowerCase()]);
+        source += ' · FX $date';
+      }
+      var time = clock;
+      double price(int i, String symbol) {
+        final quote = data[i];
+        if (quote['symbol'] != symbol || quote['currency'] != 'USD') {
+          throw const MetalRateException('Wrong quote');
+        }
+        final t = check(quote['updatedAt'] as String);
+        if (t.isBefore(time)) time = t;
+        return _positive(_positive(quote['price']) * fx / 31.1034768);
+      }
+
+      final gold = price(0, 'XAU');
+      final silver = price(1, 'XAG');
+      return MetalRateSnapshot(
+        goldPricePerGram: gold,
+        silverPricePerGram: silver,
+        source: source,
+        fetchedAt: time,
+        currency: code,
+        unit: '$code/gram',
+        isStale: clock.difference(time) > const Duration(hours: 24),
+      );
     } catch (_) {
-      throw const MetalRateException(
-        'The independent metal-rate provider failed before returning rates.',
-      );
+      throw const MetalRateException('Cannot verify metal prices');
     }
-    if (response.statusCode != 200) {
-      throw MetalRateException(
-        'The independent metal-rate provider returned HTTP ${response.statusCode}.',
-      );
-    }
-
-    final Object? decoded;
-    try {
-      decoded = jsonDecode(response.body);
-    } catch (_) {
-      throw const MetalRateException(
-        'The independent metal-rate response was invalid.',
-      );
-    }
-    final Map<String, Object?> values = _firstMap(decoded);
-    final double? goldPerOunce = _positiveNumber(values['gold']);
-    final double? silverPerOunce = _positiveNumber(values['silver']);
-    if (goldPerOunce == null || silverPerOunce == null) {
-      throw const MetalRateException(
-        'The independent response did not contain both gold and silver rates.',
-      );
-    }
-
-    return MetalRateSnapshot(
-      goldPricePerGram: goldPerOunce / troyOunceGrams,
-      silverPricePerGram: silverPerOunce / troyOunceGrams,
-      source: 'Metals.Live',
-      fetchedAt: (now ?? DateTime.now)().toUtc(),
-      currency: normalizedCurrency,
-      unit: 'USD/gram',
-    );
-  }
-
-  /// Flattens the response into one map. Accepts a single object or a list of
-  /// objects, merging every element so both `[{gold, silver}]` and
-  /// `[{gold}, {silver}]` shapes yield both metals (first value wins).
-  static Map<String, Object?> _firstMap(Object? decoded) {
-    final Map<String, Object?> merged = <String, Object?>{};
-    void add(Object? source) {
-      if (source is! Map) return;
-      source.forEach((Object? key, Object? value) {
-        merged.putIfAbsent(key.toString(), () => value);
-      });
-    }
-
-    if (decoded is List) {
-      decoded.forEach(add);
-    } else {
-      add(decoded);
-    }
-    return merged;
-  }
-
-  static double? _positiveNumber(Object? value) {
-    if (value is! num) return null;
-    final double result = value.toDouble();
-    return result.isFinite && result > 0 ? result : null;
   }
 }

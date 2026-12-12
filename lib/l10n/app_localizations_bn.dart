@@ -9,6 +9,23 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get zakatSimple => 'সহজ';
+
+  @override
+  String get zakatAdvanced => 'বিস্তারিত';
+
+  @override
+  String get zakatSavings => 'নগদ ও সঞ্চয়';
+
+  @override
+  String get zakatSalaryGuide =>
+      'বার্ষিক যাকাতের দিনে বেতনের সঞ্চয়সহ হাতে ও ব্যাংকে থাকা টাকা লিখুন। পুরো বেতন লিখবেন না। শুধু প্রযোজ্য ঋণ বাদ দিন।';
+
+  @override
+  String get zakatAssetsGuide =>
+      'বিক্রির জন্য কেনা সম্পত্তি ব্যবসার পণ্যে ধরুন। নিজের বাড়ি বাদ দিন। ফসলে ৫% ও নগদের নিসাব ধরা হয়েছে। কৃষির বিধান আলাদা করে যাচাই করুন।';
+
+  @override
   String get appTitle => 'ইকোরান';
 
   @override

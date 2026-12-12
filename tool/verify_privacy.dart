@@ -21,7 +21,8 @@ void main() {
   final List<String> allowedHosts = <String>[
     'everyayah.com',
     'quranapi.pages.dev',
-    'api.metals.live',
+    'api.gold-api.com',
+    'latest.currency-api.pages.dev',
     'github.com',
     'f-droid.org',
     'tile.openstreetmap.org',
