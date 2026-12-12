@@ -110,10 +110,15 @@ jobs:
         env:
           RELEASE_TAG: ${{ steps.get_version.outputs.release_tag }}
         run: |
-          if git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null 2>&1; then
+          if git ls-remote --exit-code --tags origin "refs/tags/${RELEASE_TAG}" >/dev/null; then
             echo "Tag ${RELEASE_TAG} already exists on origin. Skipping build/release jobs."
             echo "should_run=false" >> "$GITHUB_OUTPUT"
           else
+            status=$?
+            if [ "$status" -ne 2 ]; then
+              echo "Unable to check release tag ${RELEASE_TAG} (git exit ${status})." >&2
+              exit "$status"
+            fi
             echo "Tag ${RELEASE_TAG} is new. Build/release jobs will run."
             echo "should_run=true" >> "$GITHUB_OUTPUT"
           fi
@@ -163,12 +168,20 @@ jobs:
       # More thorough scan using apkanalyzer
       - name: Scan with apkanalyzer
         run: |
-          for APK in build/app/outputs/flutter-apk/*.apk; do
-            RESULT=$(apkanalyzer dex packages "$APK" \
-              | grep "com.google.android.play" || true)
-            if [ -n "$RESULT" ]; then
+          shopt -s nullglob
+          apks=(build/app/outputs/flutter-apk/*.apk)
+          if [ "${#apks[@]}" -eq 0 ]; then
+            echo "No APKs found to scan." >&2
+            exit 1
+          fi
+          for APK in "${apks[@]}"; do
+            if ! RESULT=$(apkanalyzer dex packages "$APK"); then
+              echo "APK analysis failed for $APK." >&2
+              exit 1
+            fi
+            if [[ "$RESULT" == *com.google.android.play* ]]; then
               echo "❌ FAIL: Play Core found in $APK"
-              echo "$RESULT"
+              printf '%s\n' "$RESULT" | grep -F 'com.google.android.play'
               exit 1
             fi
           done
