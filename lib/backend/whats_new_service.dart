@@ -126,21 +126,23 @@ class WhatsNewService {
   ///
   /// - Returns `false` on a fresh install (recording current version quietly).
   /// - Returns `true` if the app was updated to a newer version than previously seen.
-  bool shouldShowWhatsNew(String currentVersion) {
+  Future<bool> shouldShowWhatsNew(String currentVersion) async {
     final String? lastSeen =
         SettingsDB().get(_keyLastSeenAppVersion) as String?;
 
     if (lastSeen == null) {
       // First install: record current version so we don't disrupt initial launch
-      markWhatsNewSeen(currentVersion);
+      await markWhatsNewSeen(currentVersion);
       return false;
     }
 
-    return lastSeen != currentVersion;
+    if (lastSeen == currentVersion) return false;
+    // Claim the update before presentation so every dismissal path is covered.
+    await markWhatsNewSeen(currentVersion);
+    return true;
   }
 
   /// Marks the given app version as seen so the popup will not show again.
-  void markWhatsNewSeen(String currentVersion) {
-    SettingsDB().put(_keyLastSeenAppVersion, currentVersion);
-  }
+  Future<void> markWhatsNewSeen(String currentVersion) =>
+      SettingsDB().put(_keyLastSeenAppVersion, currentVersion);
 }

@@ -1126,6 +1126,7 @@ class BackupService {
           'tr',
           'id',
           'de',
+          'zh',
         }.contains(value)) {
       throw AppBackupException('Invalid value for "locale".');
     }

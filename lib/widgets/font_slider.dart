@@ -16,7 +16,7 @@ const double _maxArabicFontSize = 45;
 /// Stored under `fontSizeTranslation`; the backup check allows 10 to 30.
 const double kMinTranslationFontSize = 10;
 const double kMaxTranslationFontSize = 30;
-const double kDefaultTranslationFontSize = 16;
+const double kDefaultTranslationFontSize = 18;
 
 class FontSlider extends StatefulWidget {
   const FontSlider({super.key, required this.showTranslationControls});

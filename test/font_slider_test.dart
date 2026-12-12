@@ -59,14 +59,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  test('default translation font size is 16', () {
-    expect(kDefaultTranslationFontSize, equals(16.0));
+  test('default translation font size is 18', () {
+    expect(kDefaultTranslationFontSize, equals(18.0));
     expect(kMinTranslationFontSize, equals(10.0));
     expect(kMaxTranslationFontSize, equals(30.0));
   });
 
   testWidgets(
-    'FontSlider shows translation controls, has default 16, and updates value and preview',
+    'FontSlider shows translation controls, has default 18, and updates value and preview',
     (tester) async {
       await pumpSlider(tester, showTranslationControls: true);
 
@@ -78,17 +78,17 @@ void main() {
       );
       expect(translationSlider.min, equals(10.0));
       expect(translationSlider.max, equals(30.0));
-      expect(translationSlider.value, equals(16.0));
-      expect(find.text('16'), findsOneWidget);
+      expect(translationSlider.value, equals(18.0));
+      expect(find.text('18'), findsOneWidget);
 
-      // Verify initial preview translation text font size is 16
+      // Verify initial preview translation text font size is 18
       final Text previewTranslation = tester.widget<Text>(
         find.descendant(
           of: find.byType(FontSlider),
           matching: find.textContaining('In the name of Allah'),
         ),
       );
-      expect(previewTranslation.style?.fontSize, equals(16.0));
+      expect(previewTranslation.style?.fontSize, equals(18.0));
 
       // Drag the translation slider to the right
       await tester.drag(find.byType(Slider).at(1), const Offset(80, 0));
@@ -96,7 +96,7 @@ void main() {
 
       final double updated = (SettingsDB().get('fontSizeTranslation') as num)
           .toDouble();
-      expect(updated, greaterThan(16.0));
+      expect(updated, greaterThan(18.0));
 
       final Slider updatedSlider = tester.widget<Slider>(
         find.byType(Slider).at(1),
@@ -113,6 +113,13 @@ void main() {
       expect(updatedPreviewTranslation.style?.fontSize, equals(updated));
     },
   );
+
+  testWidgets('saved translation size is preserved', (tester) async {
+    await SettingsDB().put('fontSizeTranslation', 22.0);
+    await pumpSlider(tester);
+    expect(tester.widget<Slider>(find.byType(Slider).at(1)).value, 22);
+    expect(SettingsDB().get('fontSizeTranslation'), 22.0);
+  });
 
   testWidgets('FontSlider hides translation controls when disabled', (
     tester,

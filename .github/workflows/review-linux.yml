@@ -1,0 +1,33 @@
+name: Review Linux rendering
+on:
+  push:
+    branches: [release/v4-stable]
+permissions:
+  contents: read
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Etc/GMT-4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.47.8'
+          channel: stable
+          cache: true
+      - run: flutter pub get --enforce-lockfile
+      - run: flutter test --no-pub --update-goldens --reporter expanded test/redesign
+      - name: Collect changed screenshots
+        if: always()
+        run: |
+          git diff --name-only -- test/redesign/goldens > changes.txt
+          cat changes.txt
+          tar -czf review.tar.gz -T changes.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: rendering
+          path: |
+            changes.txt
+            review.tar.gz

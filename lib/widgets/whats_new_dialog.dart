@@ -55,7 +55,7 @@ class WhatsNewDialog extends StatelessWidget {
       maxWidth: 480,
       scrollableContent: true,
       content: Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 4),
+        padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -118,7 +118,6 @@ class WhatsNewDialog extends StatelessWidget {
         FilledButton(
           style: readerFilledButtonStyle(context),
           onPressed: () {
-            WhatsNewService.instance.markWhatsNewSeen(currentRelease.version);
             onDismiss?.call();
             Navigator.of(context).pop();
           },

@@ -24,7 +24,6 @@ import 'package:equran/prayer/prayer_times_settings_page.dart';
 import 'package:equran/utils/app_theme.dart';
 import 'package:equran/theme/equran_spacing.dart';
 import 'package:equran/widgets/redesign/redesign_widgets.dart';
-import 'package:equran/widgets/redesign/settings_group_card.dart';
 import 'package:equran/utils/library.dart';
 import 'package:equran/utils/quran_display.dart';
 import 'package:equran/widgets/library.dart'
@@ -68,190 +67,189 @@ class _SettingsPageState extends State<SettingsPage> {
 
   @override
   Widget build(BuildContext context) {
-    final bool cardViewEnabled = SettingsDB().get(
-      "viewMode",
-      defaultValue: true,
-    );
-    final bool translationEnabled = SettingsDB().get(
-      "enableTranslation",
-      defaultValue: true,
-    );
-    final bool showTranslationControls = cardViewEnabled && translationEnabled;
-    final localizations = AppLocalizations.of(context)!;
-    // Keep the rows to a readable column on wide windows. The inset goes in
-    // the list padding so the wheel still scrolls over the gutters.
+    final l = AppLocalizations.of(context)!;
     final double sideInset = _settingsSideInset(
       MediaQuery.sizeOf(context).width,
     );
-
+    final categories = <(String, String, IconData)>[
+      (l.general, l.generalSubtitle, Icons.tune_rounded),
+      (l.appearance, l.appearanceSubtitle, Icons.palette_rounded),
+      (l.reading, l.readingSubtitle, Icons.menu_book_rounded),
+      (l.audio, l.audioSubtitle, Icons.graphic_eq_rounded),
+      (
+        l.downloadableResources,
+        l.downloadableResourcesSubtitle,
+        Icons.cloud_download_outlined,
+      ),
+      (l.data, l.dataSubtitle, Icons.storage_rounded),
+    ];
     return RedesignSubpage(
-      title: localizations.settings,
+      title: l.settings,
       child: ListView(
-        physics: const BouncingScrollPhysics(),
         padding: EdgeInsets.fromLTRB(
           EquranSpacing.pagePadding + sideInset,
           4,
           EquranSpacing.pagePadding + sideInset,
           32,
         ),
-        children: <Widget>[
-          _buildSettingsGroup(
-            context: context,
-            title: localizations.general,
-            subtitle: localizations.generalSubtitle,
-            icon: Icons.tune_rounded,
-            initiallyExpanded: true,
-            children: <Widget>[
-              _buildLanguageTile(context),
-              ReaderOptionRow(
-                leading: const DesignIcon('clock'),
-                title: localizations.prayerTimesSettings,
-                subtitle: localizations.prayerTimesSettingsSubtitle,
-                onTap: () => Navigator.of(context).push(
+        children: [
+          for (var i = 0; i < categories.length; i++)
+            _buildSettingsLinkCard(
+              context: context,
+              title: categories[i].$1,
+              subtitle: categories[i].$2,
+              icon: categories[i].$3,
+              onTap: () async {
+                await Navigator.of(context).push(
                   MaterialPageRoute<void>(
-                    builder: (context) => const PrayerTimesSettingsPage(),
+                    builder: (_) => i == 4
+                        ? const DownloadableResourcesPage()
+                        : _sectionPage(i),
                   ),
-                ),
-              ),
-              SettingsSwitch(
-                leading: const Icon(Icons.vibration_rounded),
-                title: localizations.vibration,
-                subtitle: localizations.vibrationSubtitle,
-                settingsKey: "vibration",
-              ),
-            ],
-          ),
-          _buildSettingsGroup(
-            context: context,
-            title: localizations.appearance,
-            subtitle: localizations.appearanceSubtitle,
-            icon: Icons.palette_rounded,
-            children: <Widget>[
-              ReaderOptionRow(
-                leading: const Icon(Icons.palette_rounded),
-                title: localizations.appearance,
-                subtitle: localizations.appearanceTileSubtitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => const AppearanceSettingsPage(),
-                  ),
-                ),
-              ),
-              ReaderOptionRow(
-                leading: const Icon(Icons.linear_scale_rounded),
-                title: localizations.customizeNavigation,
-                subtitle: localizations.navigationSettingsSubtitle,
-                onTap: () => Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (context) => const NavigationSettingsPage(),
-                  ),
-                ),
-              ),
-              ReaderOptionRow(
-                leading: const DesignIcon('grid'),
-                title: DailyToolsEditSheet.translateCustomizeTitle(
-                  localizations.localeName.toLowerCase(),
-                ),
-                subtitle: DailyToolsEditSheet.translateCustomizeDesc(
-                  localizations.localeName.toLowerCase(),
-                ),
-                onTap: () => DailyToolsEditSheet.show(context),
-              ),
-              SettingsSwitch(
-                leading: const Icon(Icons.auto_awesome_rounded),
-                title: localizations.showSplashScreen,
-                subtitle: localizations.showSplashScreenSubtitle,
-                settingsKey: "showSplash",
-              ),
-              SettingsSwitch(
-                leading: const Icon(Icons.history_rounded),
-                title: localizations.showReadingHistory,
-                settingsKey: "showLastRead",
-                subtitle: localizations.showReadingHistorySubtitle,
-              ),
-            ],
-          ),
-          _buildSettingsGroup(
-            context: context,
-            title: localizations.reading,
-            subtitle: localizations.readingSubtitle,
-            icon: Icons.menu_book_rounded,
-            initiallyExpanded: true,
-            children: <Widget>[
-              SettingsSwitch(
-                leading: const Icon(Icons.view_day_rounded),
-                title: localizations.cardView,
-                subtitle: localizations.cardViewSubtitle,
-                settingsKey: "viewMode",
-                onChanged: (_) => setState(() {}),
-              ),
-              if (cardViewEnabled)
-                SettingsSwitch(
-                  leading: const Icon(Icons.subtitles_rounded),
-                  title: localizations.displayTranslation,
-                  subtitle: localizations.displayTranslationSubtitle,
-                  settingsKey: "enableTranslation",
-                  onChanged: (_) => setState(() {}),
-                  defaultValue: true,
-                ),
-              if (cardViewEnabled) _buildTransliterationToggle(context),
-              _buildDailyQuranGoalTile(context),
-              _buildTranslationTile(context),
-              _buildScriptStyleTile(context),
-              FontSlider(showTranslationControls: showTranslationControls),
-            ],
-          ),
-          _buildSettingsGroup(
-            context: context,
-            title: localizations.audio,
-            subtitle: localizations.audioSubtitle,
-            icon: Icons.graphic_eq_rounded,
-            children: <Widget>[
-              _buildReciterTile(context),
-              const PlayBackSlider(),
-            ],
-          ),
-          _buildSettingsLinkCard(
-            context: context,
-            title: localizations.downloadableResources,
-            subtitle: localizations.downloadableResourcesSubtitle,
-            icon: Icons.cloud_download_outlined,
-            onTap: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (context) => const DownloadableResourcesPage(),
-              ),
+                );
+                _refreshSection = null;
+              },
             ),
-          ),
-          _buildSettingsGroup(
-            context: context,
-            title: localizations.data,
-            subtitle: localizations.dataSubtitle,
-            icon: Icons.storage_rounded,
-            children: <Widget>[
-              _buildBackupDataTile(context),
-              _buildRestoreDataTile(context),
-              _buildClearReadingHistoryTile(context),
-              _buildClearFavouritesTile(context),
-            ],
-          ),
         ],
       ),
     );
   }
 
-  Widget _buildSettingsGroup({
-    required BuildContext context,
-    required String title,
-    required String subtitle,
-    required IconData icon,
-    required List<Widget> children,
-    bool initiallyExpanded = false,
-  }) => SettingsGroupCard(
-    title: title,
-    subtitle: subtitle,
-    icon: icon,
-    initiallyExpanded: initiallyExpanded,
-    children: children,
+  VoidCallback? _refreshSection;
+
+  void _refresh() {
+    if (mounted) setState(() {});
+    _refreshSection?.call();
+  }
+
+  Widget _sectionPage(int section) => StatefulBuilder(
+    builder: (context, refresh) {
+      _refreshSection = () {
+        if (context.mounted) refresh(() {});
+      };
+      final l = AppLocalizations.of(context)!;
+      final bool card = SettingsDB().get('viewMode', defaultValue: true);
+      final bool translation = SettingsDB().get(
+        'enableTranslation',
+        defaultValue: true,
+      );
+      final titles = [
+        l.general,
+        l.appearance,
+        l.reading,
+        l.audio,
+        l.downloadableResources,
+        l.data,
+      ];
+      final List<Widget> children = switch (section) {
+        0 => [
+          _buildLanguageTile(context),
+          ReaderOptionRow(
+            leading: const DesignIcon('clock'),
+            title: l.prayerTimesSettings,
+            subtitle: l.prayerTimesSettingsSubtitle,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const PrayerTimesSettingsPage(),
+              ),
+            ),
+          ),
+          SettingsSwitch(
+            leading: const Icon(Icons.vibration_rounded),
+            title: l.vibration,
+            subtitle: l.vibrationSubtitle,
+            settingsKey: 'vibration',
+          ),
+        ],
+        1 => [
+          ReaderOptionRow(
+            leading: const Icon(Icons.palette_rounded),
+            title: l.appearance,
+            subtitle: l.appearanceTileSubtitle,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const AppearanceSettingsPage(),
+              ),
+            ),
+          ),
+          ReaderOptionRow(
+            leading: const Icon(Icons.linear_scale_rounded),
+            title: l.customizeNavigation,
+            subtitle: l.navigationSettingsSubtitle,
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => const NavigationSettingsPage(),
+              ),
+            ),
+          ),
+          ReaderOptionRow(
+            leading: const DesignIcon('grid'),
+            title: DailyToolsEditSheet.translateCustomizeTitle(
+              l.localeName.toLowerCase(),
+            ),
+            subtitle: DailyToolsEditSheet.translateCustomizeDesc(
+              l.localeName.toLowerCase(),
+            ),
+            onTap: () => DailyToolsEditSheet.show(context),
+          ),
+          SettingsSwitch(
+            leading: const Icon(Icons.auto_awesome_rounded),
+            title: l.showSplashScreen,
+            subtitle: l.showSplashScreenSubtitle,
+            settingsKey: 'showSplash',
+          ),
+          SettingsSwitch(
+            leading: const Icon(Icons.history_rounded),
+            title: l.showReadingHistory,
+            subtitle: l.showReadingHistorySubtitle,
+            settingsKey: 'showLastRead',
+          ),
+        ],
+        2 => [
+          SettingsSwitch(
+            leading: const Icon(Icons.view_day_rounded),
+            title: l.cardView,
+            subtitle: l.cardViewSubtitle,
+            settingsKey: 'viewMode',
+            onChanged: (_) => _refresh(),
+          ),
+          if (card)
+            SettingsSwitch(
+              leading: const Icon(Icons.subtitles_rounded),
+              title: l.displayTranslation,
+              subtitle: l.displayTranslationSubtitle,
+              settingsKey: 'enableTranslation',
+              defaultValue: true,
+              onChanged: (_) => _refresh(),
+            ),
+          if (card) _buildTransliterationToggle(context),
+          _buildDailyQuranGoalTile(context),
+          _buildTranslationTile(context),
+          _buildScriptStyleTile(context),
+          FontSlider(showTranslationControls: card && translation),
+        ],
+        3 => [_buildReciterTile(context), const PlayBackSlider()],
+        _ => [
+          _buildBackupDataTile(context),
+          _buildRestoreDataTile(context),
+          _buildClearReadingHistoryTile(context),
+          _buildClearFavouritesTile(context),
+        ],
+      };
+      final inset = _settingsSideInset(MediaQuery.sizeOf(context).width);
+      return RedesignSubpage(
+        title: titles[section],
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(
+            EquranSpacing.pagePadding + inset,
+            8,
+            EquranSpacing.pagePadding + inset,
+            32,
+          ),
+          children: children,
+        ),
+      );
+    },
   );
 
   Widget _buildScriptStyleTile(BuildContext context) {
@@ -300,7 +298,7 @@ class _SettingsPageState extends State<SettingsPage> {
         }
         await SettingsDB().setQuranScriptStyle(value);
         if (mounted) {
-          setState(() {});
+          _refresh();
         }
       },
     );
@@ -353,7 +351,7 @@ class _SettingsPageState extends State<SettingsPage> {
           translation,
         );
         if (mounted) {
-          setState(() {});
+          _refresh();
         }
       },
     );
@@ -422,7 +420,7 @@ class _SettingsPageState extends State<SettingsPage> {
         if (value == null) return;
         SettingsDB().put("reciter", value.code);
         if (mounted) {
-          setState(() {});
+          _refresh();
         }
       },
     );
@@ -503,7 +501,7 @@ class _SettingsPageState extends State<SettingsPage> {
         if (value == null) return;
         await SettingsDB().put("dailyQuranGoalAyahs", value);
         if (mounted) {
-          setState(() {});
+          _refresh();
         }
       },
     );
@@ -577,7 +575,7 @@ class _SettingsPageState extends State<SettingsPage> {
           if (!context.mounted) return;
           await _applyRestoredTheme(context);
           if (!context.mounted) return;
-          setState(() {});
+          _refresh();
           _showMessage(
             context,
             localizations.restoredBackupSummary(
@@ -763,6 +761,7 @@ class _SettingsPageState extends State<SettingsPage> {
       "bn" => localizations.bengali,
       "de" => localizations.german,
       "fa" => localizations.farsi,
+      "zh" => "中文（简体）",
       _ => localizations.systemDefault,
     };
   }
@@ -829,6 +828,11 @@ class _SettingsPageState extends State<SettingsPage> {
           leading: const Icon(Icons.translate_rounded),
         ),
         AppSelectionOption<String>(
+          value: "zh",
+          title: "中文（简体）",
+          leading: const Icon(Icons.translate_rounded),
+        ),
+        AppSelectionOption<String>(
           value: "fa",
           title: localizations.farsi,
           subtitle: localizations.faSubtitle,
@@ -844,7 +848,7 @@ class _SettingsPageState extends State<SettingsPage> {
           ? null
           : Locale(selectedLang);
       MyApp.of(context)?.setLocale(targetLocale);
-      setState(() {});
+      _refresh();
     }
   }
 

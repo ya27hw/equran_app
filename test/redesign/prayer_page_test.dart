@@ -53,8 +53,9 @@ void main() {
     Locale locale = const Locale('en'),
     DateTime? now,
     List<NavigatorObserver> observers = const [],
+    Size size = const Size(390, 844),
   }) async {
-    await tester.binding.setSurfaceSize(const Size(390, 844));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       PrayerPreviewApp(
@@ -84,6 +85,17 @@ void main() {
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   }
+
+  testWidgets('foldable prayer cards fill the available width', (tester) async {
+    await pump(tester, size: const Size(650, 1000));
+    final cards = find.byType(PrayerTimeThumbCard);
+    expect(cards, findsNWidgets(6));
+    final first = tester.getRect(cards.at(0));
+    final third = tester.getRect(cards.at(2));
+    expect(third.right - first.left, closeTo(610, 1));
+    expect(third.top, closeTo(first.top, 1));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'daylight uses the next Islamic day Maghrib, retaining prayer grouping',

@@ -6836,13 +6836,19 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         children: <Widget>[
                           Expanded(child: _GoldRule(color: gold)),
                           const SizedBox(width: 12),
-                          RedesignEyebrow(
-                            localizations.surahIntroMeta(
-                              juzNumber,
-                              revelation,
-                              verseCount,
+                          Flexible(
+                            flex: 3,
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: RedesignEyebrow(
+                                localizations.surahIntroMeta(
+                                  juzNumber,
+                                  revelation,
+                                  verseCount,
+                                ),
+                                color: gold,
+                              ),
                             ),
-                            color: gold,
                           ),
                           const SizedBox(width: 12),
                           Expanded(
@@ -6865,7 +6871,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         ),
                       ),
                       if (showBasmala) ...<Widget>[
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 18),
                         Row(
                           children: <Widget>[
                             Expanded(child: _GoldRule(color: gold)),
@@ -6880,7 +6886,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 10),
+                        const SizedBox(height: 18),
                         Text(
                           SettingsDB().quranScriptStyle == 'indopak'
                               ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'

@@ -45,33 +45,44 @@ void main() {
       }
     });
 
-    test('fresh install quietly records current version and returns false', () {
-      expect(SettingsDB().get('lastSeenAppVersion'), isNull);
+    test(
+      'fresh install quietly records current version and returns false',
+      () async {
+        expect(SettingsDB().get('lastSeenAppVersion'), isNull);
 
+        final version = WhatsNewService.instance.latestRelease.version;
+        final shouldShow = await WhatsNewService.instance.shouldShowWhatsNew(
+          version,
+        );
+        expect(shouldShow, isFalse);
+        expect(SettingsDB().get('lastSeenAppVersion'), equals(version));
+      },
+    );
+
+    test('same version does not show popup', () async {
       final version = WhatsNewService.instance.latestRelease.version;
-      final shouldShow = WhatsNewService.instance.shouldShowWhatsNew(version);
+      await WhatsNewService.instance.markWhatsNewSeen(version);
+
+      final shouldShow = await WhatsNewService.instance.shouldShowWhatsNew(
+        version,
+      );
       expect(shouldShow, isFalse);
-      expect(SettingsDB().get('lastSeenAppVersion'), equals(version));
     });
 
-    test('same version does not show popup', () {
-      final version = WhatsNewService.instance.latestRelease.version;
-      WhatsNewService.instance.markWhatsNewSeen(version);
-
-      final shouldShow = WhatsNewService.instance.shouldShowWhatsNew(version);
-      expect(shouldShow, isFalse);
-    });
-
-    test('upgraded version returns true to announce new features', () {
-      WhatsNewService.instance.markWhatsNewSeen('4.0.0-beta.3');
+    test('upgraded version returns true to announce new features', () async {
+      await WhatsNewService.instance.markWhatsNewSeen('4.0.0-beta.3');
 
       final version = WhatsNewService.instance.latestRelease.version;
-      final shouldShow = WhatsNewService.instance.shouldShowWhatsNew(version);
+      final shouldShow = await WhatsNewService.instance.shouldShowWhatsNew(
+        version,
+      );
       expect(shouldShow, isTrue);
 
-      // Once marked seen, subsequent check returns false
-      WhatsNewService.instance.markWhatsNewSeen(version);
-      expect(WhatsNewService.instance.shouldShowWhatsNew(version), isFalse);
+      // The check claims this version before any dialog is dismissed.
+      expect(
+        await WhatsNewService.instance.shouldShowWhatsNew(version),
+        isFalse,
+      );
     });
   });
 
@@ -135,7 +146,8 @@ void main() {
       // Verify dialog dismissed and callback fired
       expect(find.byType(WhatsNewDialog), findsNothing);
       expect(dismissed, isTrue);
-      expect(SettingsDB().get('lastSeenAppVersion'), equals(latest.version));
+      // Manually opening release notes must not change the installed version.
+      expect(SettingsDB().get('lastSeenAppVersion'), isNull);
     });
   });
 }

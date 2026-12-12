@@ -236,8 +236,7 @@ class PrayerLocation {
         trimmedLabel == 'Current location' ||
         trimmedLabel == 'Current device location' ||
         trimmedLabel == 'Manual location' ||
-        trimmedLabel == 'Selected location' ||
-        _looksLikeCoordinateLabel(trimmedLabel)) {
+        trimmedLabel == 'Selected location') {
       return 'Saved location';
     }
     return trimmedLabel;

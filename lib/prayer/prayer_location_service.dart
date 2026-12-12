@@ -1,6 +1,10 @@
+import 'dart:convert';
+import 'dart:math' as math;
+
 import 'package:equran/prayer/prayer_models.dart';
 import 'package:equran/prayer/prayer_timezone_service.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 
 enum PrayerLocationFailureReason {
@@ -111,6 +115,55 @@ class DisabledPrayerReverseGeocoder implements PrayerReverseGeocoder {
   ) async => const <PrayerAddressPlacemark>[];
 }
 
+/// Finds a nearby populated place using the bundled public-domain Natural Earth
+/// dataset. No coordinates are sent to a server.
+class OfflinePrayerReverseGeocoder implements PrayerReverseGeocoder {
+  const OfflinePrayerReverseGeocoder();
+
+  static Future<List<dynamic>>? _places;
+
+  @override
+  Future<List<PrayerAddressPlacemark>> placemarksFromCoordinates(
+    double latitude,
+    double longitude,
+  ) async {
+    if (!latitude.isFinite ||
+        !longitude.isFinite ||
+        latitude.abs() > 90 ||
+        longitude.abs() > 180)
+      return const [];
+    final places = await (_places ??= rootBundle
+        .loadString('assets/data/prayer/places.json')
+        .then((value) => jsonDecode(value) as List<dynamic>));
+    List<dynamic>? closest;
+    var closestDistance = 80.0; // km: avoid suggesting a distant city.
+    final latRad = latitude * math.pi / 180;
+    for (final dynamic item in places) {
+      final row = item as List<dynamic>;
+      final deltaLat = ((row[0] as num).toDouble() - latitude) * math.pi / 180;
+      final deltaLon = ((row[1] as num).toDouble() - longitude) * math.pi / 180;
+      final a =
+          math.pow(math.sin(deltaLat / 2), 2) +
+          math.cos(latRad) *
+              math.cos((row[0] as num).toDouble() * math.pi / 180) *
+              math.pow(math.sin(deltaLon / 2), 2);
+      final distance = 12742 * math.asin(math.sqrt(a.clamp(0.0, 1.0)));
+      if (distance < closestDistance) {
+        closestDistance = distance;
+        closest = row;
+      }
+    }
+    if (closest == null) return const [];
+    return [
+      PrayerAddressPlacemark(
+        locality: closest[2] as String,
+        country: closest[3] as String,
+        isoCountryCode: closest[4] as String,
+      ),
+    ];
+  }
+}
+
 abstract class PrayerPositionProvider {
   Future<bool> isLocationServiceEnabled();
 
@@ -185,7 +238,7 @@ class PrayerLocationService {
   const PrayerLocationService({
     PrayerPositionProvider provider = const GeolocatorPrayerPositionProvider(),
     PrayerReverseGeocoder reverseGeocoder =
-        const DisabledPrayerReverseGeocoder(),
+        const OfflinePrayerReverseGeocoder(),
     PrayerTimezoneResolver timezoneResolver =
         const DevicePrayerTimezoneResolver(),
   }) : _provider = provider,
@@ -260,10 +313,6 @@ class PrayerLocationService {
     double latitude,
     double longitude,
   ) async {
-    _debugLog(
-      'Prayer reverse geocoding started for '
-      '${latitude.toStringAsFixed(6)}, ${longitude.toStringAsFixed(6)}',
-    );
     try {
       final List<PrayerAddressPlacemark> placemarks = await _reverseGeocoder
           .placemarksFromCoordinates(latitude, longitude);
@@ -446,10 +495,11 @@ String _fallbackLabelAfterFailedResolve(
   required PrayerLocation? previousLocation,
   required bool coordinatesChanged,
 }) {
-  if (!coordinatesChanged || previousLocation == null) {
-    return _fallbackLabel(location.label);
+  if ((!coordinatesChanged || previousLocation == null) &&
+      _isCustomLocationLabel(location.label)) {
+    return location.label.trim();
   }
-  return 'Saved location';
+  return location.coordinateLabel;
 }
 
 bool _isCustomLocationLabel(String label) {

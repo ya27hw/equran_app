@@ -27,11 +27,12 @@ void main() {
     double scale = 1,
     Locale locale = const Locale('en'),
     List<String>? taps,
+    Size size = const Size(390, 1900),
   }) async {
     final log = taps ?? <String>[];
     VoidCallback tap(String name) =>
         () => log.add(name);
-    await tester.binding.setSurfaceSize(const Size(390, 1900));
+    await tester.binding.setSurfaceSize(size);
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
       MaterialApp(
@@ -76,6 +77,16 @@ void main() {
     expect(tester.takeException(), isNull);
     return log;
   }
+
+  testWidgets('wide screens place groups in two columns', (tester) async {
+    await pump(tester, size: const Size(700, 1900));
+    final l = AppLocalizations.of(tester.element(find.byType(MorePage)))!;
+    final worship = tester.getTopLeft(find.text(l.qibla));
+    final learn = tester.getTopLeft(find.text(l.readingRoutine));
+    expect(learn.dx, greaterThan(worship.dx));
+    expect(learn.dy, closeTo(worship.dy, 1));
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('the hero opens the reading routine', (tester) async {
     final taps = <String>[];

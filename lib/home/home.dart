@@ -75,7 +75,10 @@ class _HomePageState extends State<HomePage> {
     try {
       final PackageInfo packageInfo = await PackageInfo.fromPlatform();
       if (!mounted) return;
-      if (WhatsNewService.instance.shouldShowWhatsNew(packageInfo.version)) {
+      if (await WhatsNewService.instance.shouldShowWhatsNew(
+        packageInfo.version,
+      )) {
+        if (!mounted) return;
         await WhatsNewDialog.show(context);
       }
     } catch (_) {
