@@ -20,32 +20,8 @@
   <title>eQuran</title>
   <link rel="manifest" href="manifest.json">
 
-  <script>
-    const serviceWorkerVersion = "{{flutter_service_worker_version}}";
-  </script>
-  <script>
-    {{flutter_bootstrap_js}}
-  </script>
-  <!-- This script adds the flutter initialization JS code -->
-  <script src="flutter.js" defer></script>
 </head>
 <body>
-<script>
-  window.addEventListener('load', function(ev) {
-    // Download main.dart.js
-    _flutter.loader.load({
-      serviceWorker: {
-        serviceWorkerVersion: serviceWorkerVersion,
-      },
-      onEntrypointLoaded: function(engineInitializer) {
-      loading.textContent = "Initializing engine...";
-      const appRunner = await engineInitializer.initializeEngine();
-
-      loading.textContent = "Running app...";
-      await appRunner.runApp();
-      }
-    });
-  });
-</script>
+  <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

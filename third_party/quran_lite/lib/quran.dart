@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
 
-import 'package:flutter/foundation.dart' show FlutterError;
+import 'package:flutter/foundation.dart' show FlutterError, kIsWeb;
 import 'package:flutter/services.dart';
 
 import 'juz_data.dart';
@@ -40,18 +40,27 @@ Future<void> initializeQuran({
     Translation.enSaheeh,
   ],
 }) async {
-  if (preloadText) {
-    await Future.wait(<Future<void>>[
-      for (int surah = 1; surah <= totalSurahCount; surah++)
-        ensureSurahTextLoaded(surah),
-    ]);
+  if (preloadText) await _preloadSurahs(ensureSurahTextLoaded);
+  for (final translation in preloadTranslations) {
+    await _preloadSurahs(
+      (surah) => ensureTranslationSurahLoaded(translation, surah),
+    );
   }
-  for (final Translation translation in preloadTranslations) {
-    await Future.wait(<Future<void>>[
-      for (int surah = 1; surah <= totalSurahCount; surah++)
-        ensureTranslationSurahLoaded(translation, surah),
-    ]);
+}
+
+// Each web asset is a separate HTTP request. Keep a small pool busy instead
+// of starting 114 requests at once and overwhelming the host on cold starts.
+Future<void> _preloadSurahs(Future<void> Function(int) load) async {
+  var next = 1;
+  Future<void> worker() async {
+    while (next <= totalSurahCount) {
+      await load(next++);
+    }
   }
+
+  await Future.wait([
+    for (int i = 0; i < (kIsWeb ? 4 : totalSurahCount); i++) worker(),
+  ]);
 }
 
 Future<void> ensureSurahTextLoaded(int surahNumber) async {
@@ -468,7 +477,15 @@ class RandomVerse {
 }
 
 Future<Map<int, String>> _loadAssetSurah(String assetPath, int surah) async {
-  final String raw = await rootBundle.loadString(assetPath);
+  String raw;
+  try {
+    raw = await rootBundle.loadString(assetPath);
+  } on FlutterError {
+    if (!kIsWeb) rethrow;
+    // A transient connection reset should not leave the reader half loaded.
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    raw = await rootBundle.loadString(assetPath, cache: false);
+  }
   return _parseSurahJson(raw, surah);
 }
 
@@ -501,6 +518,7 @@ Map<int, String>? _loadTranslationSyncFromFile(
       .putIfAbsent(translation, () => <int, Map<int, String>>{});
   final Map<int, String>? cached = translationMap[surah];
   if (cached != null) return cached;
+  if (kIsWeb) return null;
   final File file = File(
     '$_translationAssetBase/${translation.resourceId}/$surah.json',
   );

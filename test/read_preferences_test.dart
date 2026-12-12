@@ -1,3 +1,4 @@
+import 'dart:io';
 
 import 'package:equran/backend/library.dart';
 import 'package:equran/home/read.dart';
@@ -16,7 +17,7 @@ void main() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
         .setMockMethodCallHandler(
           const MethodChannel('plugins.flutter.io/path_provider'),
-          (call) async => '/private/tmp',
+          (call) async => Directory.systemTemp.path,
         );
     registerCompanionStorageAdapters();
     if (!Hive.isAdapterRegistered(0)) {
