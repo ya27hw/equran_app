@@ -1,9 +1,39 @@
+import 'package:equran/widgets/reader_verse_markers.dart';
+import 'package:equran/l10n/app_localizations_en.dart';
+import 'package:flutter/widgets.dart';
 import 'package:equran/backend/feature_flags.dart';
 import 'package:equran/utils/reader_boundaries.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as quran;
 
 void main() {
+  test('card and inline markers agree without changing Quran glyphs', () {
+    final labels = AppLocalizationsEn();
+    const enabled = FeatureFlags(juzStartsEnabled: true, rukuEndsEnabled: true);
+    final start = ReaderVerseMarkers(2, 142, enabled, labels);
+    final end = ReaderVerseMarkers(2, 7, enabled, labels);
+    final off = ReaderVerseMarkers(2, 142, const FeatureFlags(), labels);
+    expect(off.prefix, isEmpty);
+    expect(start.prefix, contains('Juz 2'));
+    expect(start.suffix, isEmpty);
+    expect(end.prefix, isEmpty);
+    expect(end.suffix, contains('End of ruku'));
+    const verseStyle = TextStyle(fontFamily: 'QPC');
+    const markerStyle = TextStyle(fontFamily: 'NotoNaskhArabic');
+    final spans = <InlineSpan>[];
+    start.appendTo(spans, 'ﱁ ﱂ  ', verseStyle, markerStyle);
+    end.appendTo(spans, 'ﱃ ﱄ  ', verseStyle, markerStyle);
+    expect(
+      TextSpan(children: spans).toPlainText(),
+      '${start.prefix}ﱁ ﱂ  ﱃ ﱄ  ${end.suffix}',
+    );
+    expect(spans.map((span) => span.style), [
+      markerStyle,
+      verseStyle,
+      verseStyle,
+      markerStyle,
+    ]);
+  });
   test('only the 30 juz starts and 556 ruku endings are marked', () {
     final starts = <(int, int)>[];
     int count = 0;

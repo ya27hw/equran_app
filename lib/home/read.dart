@@ -1,5 +1,5 @@
 import 'package:equran/backend/feature_flags.dart';
-import 'package:equran/utils/reader_boundaries.dart';
+import 'package:equran/widgets/reader_verse_markers.dart';
 import 'package:equran/utils/resource_labels.dart';
 import 'dart:async';
 import 'dart:io';
@@ -1566,12 +1566,12 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     final List<int> lengths = <int>[0];
     int total = 0;
     for (int verse = 1; verse <= _totalVerses; verse++) {
-      final String segment = _inlineVerseTextSegment(verse);
-      buffer.write(segment);
-      total +=
-          segment.length +
-          _markerPrefix(verse).length +
-          _markerSuffix(verse).length;
+      final markers = _markers(verse);
+      buffer
+        ..write(markers.prefix)
+        ..write(_inlineVerseTextSegment(verse))
+        ..write(markers.suffix);
+      total = buffer.length;
       lengths.add(total);
     }
 
@@ -1840,16 +1840,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     return low.clamp(1, _totalVerses).toInt();
   }
 
-  String _markerPrefix(int verse) {
-    if (!_flags.value.juzStartsEnabled) return '';
-    final number = startingJuz(_currentChapter, verse);
-    return number == null ? '' : '〔${_markerLabels.juzNumber(number)}〕 ';
-  }
-
-  String _markerSuffix(int verse) =>
-      _flags.value.rukuEndsEnabled && endsRuku(_currentChapter, verse)
-      ? '〔ع · ${_markerLabels.endOfRuku}〕  '
-      : '';
+  ReaderVerseMarkers _markers(int verse) =>
+      ReaderVerseMarkers(_currentChapter, verse, _flags.value, _markerLabels);
 
   Widget _cardMarker(String label) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
@@ -6852,6 +6844,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   Widget cardView({required double marginValue}) {
+    final markers = _markers(_currentVerse);
     final bool compactPlayerLayout = MediaQuery.sizeOf(context).width < 700;
     final double expandedSpacer = compactPlayerLayout ? 348 : 282;
     final double bottomSpacer = _playerMounted
@@ -6879,8 +6872,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                   children: [
                     _buildProgressBar(marginValue),
                     if (_currentVerse == 1) _buildSurahIntroCard(),
-                    if (_markerPrefix(_currentVerse).isNotEmpty)
-                      _cardMarker(_markerPrefix(_currentVerse)),
+                    if (markers.prefix.isNotEmpty) _cardMarker(markers.prefix),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
                       child: RepaintBoundary(
@@ -6970,8 +6962,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
-                    if (_markerSuffix(_currentVerse).isNotEmpty)
-                      _cardMarker(_markerSuffix(_currentVerse)),
+                    if (markers.suffix.isNotEmpty) _cardMarker(markers.suffix),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
@@ -7128,20 +7119,12 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
         final page = qpc
             ? EquranTextStyles.qpcV4PageNumber(_currentChapter, verse)
             : 0;
-        final prefix = _markerPrefix(verse);
-        final suffix = _markerSuffix(verse);
-        if (prefix.isNotEmpty) {
-          children.add(TextSpan(text: prefix, style: markerStyle));
-        }
-        children.add(
-          TextSpan(
-            text: segments[verse - 1],
-            style: styleFor(page, highlightedVerse == verse),
-          ),
+        _markers(verse).appendTo(
+          children,
+          segments[verse - 1],
+          styleFor(page, highlightedVerse == verse),
+          markerStyle,
         );
-        if (suffix.isNotEmpty) {
-          children.add(TextSpan(text: suffix, style: markerStyle));
-        }
       }
       return TextSpan(children: children);
     }
