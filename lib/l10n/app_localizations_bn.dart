@@ -9,6 +9,30 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'দুই পাঠ মোডেই পারার শুরু ও রুকুর শেষ আলাদাভাবে চালু করুন।';
+
+  @override
+  String get releaseSurahOpening => 'সূরার শুরু';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'ছোট পর্দায় বিসমিল্লাহ দুটি অংশে দেখানো হয়।';
+
+  @override
+  String get releaseDuaMarks =>
+      'হরকতসহ আরবি দোয়া পড়ুন এবং হরকতসহ বা ছাড়া খুঁজুন।';
+
+  @override
+  String get juzStarts => 'পারার শুরু';
+
+  @override
+  String get rukuEnds => 'রুকুর শেষ';
+
+  @override
+  String get endOfRuku => 'রুকু শেষ';
+
+  @override
   String get zakatSimple => 'সহজ';
 
   @override

@@ -1,3 +1,5 @@
+import 'package:equran/backend/feature_flags.dart';
+import 'package:equran/widgets/reader_verse_markers.dart';
 import 'package:equran/utils/resource_labels.dart';
 import 'dart:async';
 import 'dart:io';
@@ -59,11 +61,7 @@ import 'package:equran/theme/equran_text_styles.dart';
 import 'package:equran/reading_plans/routine_progress.dart';
 import 'package:equran/utils/app_radii.dart';
 import 'package:equran/utils/quran_display.dart';
-import 'package:equran/utils/surah_title_tashkeel.dart';
-import 'package:equran/widgets/common/geometric_pattern.dart'
-    show GeometricPattern;
-import 'package:equran/widgets/redesign/page_typography.dart'
-    show RedesignEyebrow;
+import 'package:equran/widgets/surah_intro_card.dart';
 import 'package:equran/utils/quran_text.dart';
 import 'package:equran/word_by_word/word_by_word_pack.dart';
 import 'package:equran/word_by_word/word_by_word_service.dart';
@@ -76,7 +74,6 @@ import 'package:equran/widgets/library.dart'
     show
         AppSelectionOption,
         ReadQuranCard,
-        readQuranCardHorizontalMarginForWidth,
         ReadPlayerMiniBar,
         ReadPlayerMiniContent,
         ReadVersePlayerBar,
@@ -553,11 +550,11 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   List<int>? _verseTextCumulativeLengths;
   int _verseTextTotalLength = 0;
   String? _inlineSurahTextCache;
-  // Chapter-scoped QPC verse segments: the inline surah span rebuilds on
+  // Chapter-scoped verse segments: the inline surah span rebuilds on
   // every playback tick, so cache the per-verse strings instead of redoing
   // a Hive read + map lookup + interpolation per verse per build.
-  int? _qpcSegmentChapter;
-  List<String>? _qpcInlineSegmentCache;
+  int? _segmentChapter;
+  List<String>? _inlineSegmentCache;
   // Coalesces font-load completions into a single post-frame rebuild
   // instead of one full-page setState per loaded page.
   bool _fontsRefreshScheduled = false;
@@ -588,9 +585,26 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   List<String> _chapterTransliterations = const <String>[];
   final WordByWordService _wordByWord = WordByWordService.instance;
 
+  final _flags = FeatureFlagStore();
+  late AppLocalizations _markerLabels;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final labels = AppLocalizations.of(context)!;
+    if (_inlineSurahTextCache != null && labels != _markerLabels) {
+      _clearVerseTextMetrics();
+    }
+    _markerLabels = labels;
+  }
+
+  void _markersChanged() => setState(_clearVerseTextMetrics);
+
   @override
   void initState() {
     super.initState();
+    unawaited(_flags.load());
+    _flags.addListener(_markersChanged);
     WidgetsBinding.instance.addObserver(this);
     _viewMode = SettingsDB().get("viewMode", defaultValue: true);
     _textSettingsSubscription = SettingsDB().box.watch().listen((event) {
@@ -630,6 +644,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _flags.dispose();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_textSettingsSubscription?.cancel());
     _wordByWord.removeListener(_onWordByWordChanged);
@@ -1551,9 +1566,12 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     final List<int> lengths = <int>[0];
     int total = 0;
     for (int verse = 1; verse <= _totalVerses; verse++) {
-      final String segment = _inlineVerseTextSegment(verse);
-      buffer.write(segment);
-      total += segment.length;
+      final markers = _markers(verse);
+      buffer
+        ..write(markers.prefix)
+        ..write(_inlineVerseTextSegment(verse))
+        ..write(markers.suffix);
+      total = buffer.length;
       lengths.add(total);
     }
 
@@ -1567,8 +1585,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     _verseTextCumulativeLengths = null;
     _verseTextTotalLength = 0;
     _inlineSurahTextCache = null;
-    _qpcSegmentChapter = null;
-    _qpcInlineSegmentCache = null;
+    _segmentChapter = null;
+    _inlineSegmentCache = null;
   }
 
   Future<void> _loadChapterTransliterations() async {
@@ -1822,6 +1840,20 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     return low.clamp(1, _totalVerses).toInt();
   }
 
+  ReaderVerseMarkers _markers(int verse) =>
+      ReaderVerseMarkers(_currentChapter, verse, _flags.value, _markerLabels);
+
+  Widget _cardMarker(String label) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+    child: Text(
+      label.trim(),
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+
   String _inlineVerseTextSegment(int verse) {
     return inlineQuranVerseSegment(_currentChapter, verse);
   }
@@ -1830,14 +1862,14 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     return quranVerseText(chapter, verse);
   }
 
-  /// Chapter-scoped QPC verse segments backing the inline surah span.
+  /// Chapter-scoped verse segments backing the inline surah span.
   /// Invalidated with the other verse-text metrics on chapter change.
-  List<String> _qpcInlineSegments() {
+  List<String> _inlineSegments() {
     final int chapter = _currentChapter;
     final int total = _totalVerses;
-    List<String>? cached = _qpcInlineSegmentCache;
+    List<String>? cached = _inlineSegmentCache;
     if (cached != null &&
-        _qpcSegmentChapter == chapter &&
+        _segmentChapter == chapter &&
         cached.length == total) {
       return cached;
     }
@@ -1846,8 +1878,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
       (int index) => _inlineVerseTextSegment(index + 1),
       growable: false,
     );
-    _qpcSegmentChapter = chapter;
-    _qpcInlineSegmentCache = cached;
+    _segmentChapter = chapter;
+    _inlineSegmentCache = cached;
     return cached;
   }
 
@@ -2024,7 +2056,21 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         SettingsDB().get("viewMode", defaultValue: true) ==
                         true;
 
+                    Future<void> toggle(
+                      RoadmapFeature feature,
+                      bool enabled,
+                    ) async {
+                      await _flags.setEnabled(feature, enabled);
+                      if (context.mounted) setSheetState(() {});
+                    }
+
                     return ReadingOptionsSheet(
+                      juzStartsEnabled: _flags.value.juzStartsEnabled,
+                      rukuEndsEnabled: _flags.value.rukuEndsEnabled,
+                      onJuzStartsChanged: (enabled) =>
+                          toggle(RoadmapFeature.juzStarts, enabled),
+                      onRukuEndsChanged: (enabled) =>
+                          toggle(RoadmapFeature.rukuEnds, enabled),
                       scrollController: scrollController,
                       surahName: surahName,
                       verse: _currentVerse,
@@ -6776,169 +6822,14 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   Widget _buildSurahIntroCard() {
-    final AppLocalizations localizations = AppLocalizations.of(context)!;
-    final EquranColors colors = context.equranColors;
-    // Same horizontal margin and corner radius as the reading card below it,
-    // so the two line up on every width.
-    final double marginValue = readQuranCardHorizontalMarginForWidth(
-      MediaQuery.sizeOf(context).width,
-    );
-    const Color foreground = Color(0xFFF8F6EC);
-    final Color gold = colors.accentGold;
-    final String surahName = surahTitleTashkeel(
-      _currentChapter,
-      fallback: quran.getSurahNameArabic(_currentChapter),
-    );
-    final int verseCount = quran.getVerseCount(_currentChapter);
-    final String revelation = _localizedRevelationPlace(localizations);
-    final int juzNumber = quran.getJuzNumber(_currentChapter, 1);
-    final bool showBasmala = _currentChapter != 1 && _currentChapter != 9;
-    final BorderRadius radius = BorderRadius.circular(AppRadii.large);
-    final Color top = colors.primaryGradientStart;
-    final Color bottom = Color.lerp(
-      colors.primaryGradientEnd,
-      colors.primary,
-      0.65,
-    )!;
-
-    return Padding(
-      padding: EdgeInsets.fromLTRB(marginValue, 8, marginValue, 10),
-      child: SizedBox(
-        width: double.infinity,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            borderRadius: radius,
-            gradient: LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: <Color>[top, bottom],
-            ),
-          ),
-          child: ClipRRect(
-            borderRadius: radius,
-            child: Stack(
-              children: <Widget>[
-                // Warm light from the top edge, then the brand lattice faded
-                // out behind the name, then the gold frame on top of both.
-                Positioned.fill(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        center: const Alignment(0, -1.1),
-                        radius: 1.1,
-                        colors: <Color>[gold.withAlpha(56), gold.withAlpha(0)],
-                      ),
-                    ),
-                  ),
-                ),
-                Positioned.fill(
-                  child: GeometricPattern(
-                    color: gold,
-                    anchor: Alignment.center,
-                    reach: 0.95,
-                    maxOpacity: 0.16,
-                  ),
-                ),
-                Positioned.fill(
-                  child: CustomPaint(painter: _SurahFramePainter(gold: gold)),
-                ),
-                Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    30,
-                    28,
-                    30,
-                    showBasmala ? 24 : 48,
-                  ),
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: <Widget>[
-                      Row(
-                        children: <Widget>[
-                          Expanded(child: _GoldRule(color: gold)),
-                          const SizedBox(width: 12),
-                          Flexible(
-                            flex: 3,
-                            child: FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: RedesignEyebrow(
-                                localizations.surahIntroMeta(
-                                  juzNumber,
-                                  revelation,
-                                  verseCount,
-                                ),
-                                color: gold,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: _GoldRule(color: gold, reverse: true),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          surahName,
-                          maxLines: 1,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.center,
-                          style: EquranTextStyles.surahTitleStyle(
-                            fontSize: 44,
-                            color: foreground,
-                          ).copyWith(height: 1.5),
-                        ),
-                      ),
-                      if (showBasmala) ...<Widget>[
-                        const SizedBox(height: 18),
-                        Row(
-                          children: <Widget>[
-                            Expanded(child: _GoldRule(color: gold)),
-                            const SizedBox(width: 10),
-                            CustomPaint(
-                              size: const Size(14, 14),
-                              painter: _StarMarkPainter(color: gold),
-                            ),
-                            const SizedBox(width: 10),
-                            Expanded(
-                              child: _GoldRule(color: gold, reverse: true),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: 18),
-                        Text(
-                          SettingsDB().quranScriptStyle == 'indopak'
-                              ? 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ'
-                              : SettingsDB().quranScriptStyle == 'qpc-hafs'
-                              ? 'بِسۡمِ ٱللَّهِ ٱلرَّحۡمَٰنِ ٱلرَّحِيمِ'
-                              : SettingsDB().quranScriptStyle == 'qpc-v4'
-                              ? 'ﱁ ﱂ ﱃ ﱄ'
-                              : quranBasmalaText,
-                          textDirection: TextDirection.rtl,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(
-                            fontFamily:
-                                SettingsDB().quranScriptStyle == 'qpc-v4'
-                                ? EquranTextStyles.fontFamilyForPage(1)
-                                : EquranTextStyles.activeFontFamily,
-                            fontFamilyFallback: const <String>['UthmanicHafs'],
-                            color: foreground,
-                            fontSize: 30,
-                            fontWeight: FontWeight.w400,
-                            height: 1.7,
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ),
+    final script = SettingsDB().quranScriptStyle;
+    return SurahIntroCard(
+      chapter: _currentChapter,
+      revelation: _localizedRevelationPlace(AppLocalizations.of(context)!),
+      script: script,
+      fontFamily: script == 'qpc-v4'
+          ? EquranTextStyles.fontFamilyForPage(1)
+          : EquranTextStyles.activeFontFamily,
     );
   }
 
@@ -6953,6 +6844,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   Widget cardView({required double marginValue}) {
+    final markers = _markers(_currentVerse);
     final bool compactPlayerLayout = MediaQuery.sizeOf(context).width < 700;
     final double expandedSpacer = compactPlayerLayout ? 348 : 282;
     final double bottomSpacer = _playerMounted
@@ -6980,6 +6872,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                   children: [
                     _buildProgressBar(marginValue),
                     if (_currentVerse == 1) _buildSurahIntroCard(),
+                    if (markers.prefix.isNotEmpty) _cardMarker(markers.prefix),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
                       child: RepaintBoundary(
@@ -7069,6 +6962,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                    if (markers.suffix.isNotEmpty) _cardMarker(markers.suffix),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
@@ -7186,21 +7080,32 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   TextSpan _buildInlineSurahTextSpan(double fontSize, ColorScheme colorScheme) {
-    if (SettingsDB().quranScriptStyle == 'qpc-v4') {
+    final marked =
+        _flags.value.juzStartsEnabled || _flags.value.rukuEndsEnabled;
+    final markerStyle = Theme.of(context).textTheme.labelLarge!.copyWith(
+      color: colorScheme.onSecondaryContainer,
+      backgroundColor: colorScheme.secondaryContainer,
+      fontSize: fontSize * 0.6,
+      height: 1.8,
+    );
+    final qpc = SettingsDB().quranScriptStyle == 'qpc-v4';
+    if (qpc || marked) {
       // Hoisted out of the per-verse loop: one theme-brightness read
       // replaces N Hive settings reads, one style object per page replaces
       // N TextStyle allocations, and verse strings come from the
       // chapter-scoped cache.
       final bool darkMode = Theme.of(context).brightness == Brightness.dark;
-      final List<String> segments = _qpcInlineSegments();
+      final List<String> segments = _inlineSegments();
       final int? highlightedVerse = _selectedInlineVerse ?? _playingVerse;
       final Map<int, TextStyle> styleForPage = <int, TextStyle>{};
       TextStyle styleFor(int page, bool highlighted) {
         final TextStyle base = styleForPage[page] ??= TextStyle(
-          fontFamily: EquranTextStyles.qpcV4FontFamilyForPage(
-            page,
-            darkMode: darkMode,
-          ),
+          fontFamily: qpc
+              ? EquranTextStyles.qpcV4FontFamilyForPage(
+                  page,
+                  darkMode: darkMode,
+                )
+              : EquranTextStyles.activeFontFamily,
           fontFamilyFallback: const <String>['UthmanicHafs'],
           height: 1.8,
           fontSize: fontSize,
@@ -7211,17 +7116,14 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
 
       final List<InlineSpan> children = <InlineSpan>[];
       for (int verse = 1; verse <= _totalVerses; verse++) {
-        final int page = EquranTextStyles.qpcV4PageNumber(
-          _currentChapter,
-          verse,
-        );
-        children.add(
-          TextSpan(
-            text: verse - 1 < segments.length
-                ? segments[verse - 1]
-                : _inlineVerseTextSegment(verse),
-            style: styleFor(page, highlightedVerse == verse),
-          ),
+        final page = qpc
+            ? EquranTextStyles.qpcV4PageNumber(_currentChapter, verse)
+            : 0;
+        _markers(verse).appendTo(
+          children,
+          segments[verse - 1],
+          styleFor(page, highlightedVerse == verse),
+          markerStyle,
         );
       }
       return TextSpan(children: children);
@@ -8495,124 +8397,4 @@ int _globalAyahIndex(int surah, int verse) {
     index += quran.getVerseCount(currentSurah);
   }
   return index.clamp(1, quran.totalVerseCount).toInt();
-}
-
-/// A hairline that fades in from transparent to [color]. [reverse] flips it so
-/// the gold end faces the centre of a row.
-class _GoldRule extends StatelessWidget {
-  const _GoldRule({required this.color, this.reverse = false});
-
-  final Color color;
-  final bool reverse;
-
-  @override
-  Widget build(BuildContext context) {
-    final List<Color> colors = reverse
-        ? <Color>[color, color.withAlpha(0)]
-        : <Color>[color.withAlpha(0), color];
-    return Container(
-      height: 1,
-      decoration: BoxDecoration(gradient: LinearGradient(colors: colors)),
-    );
-  }
-}
-
-/// Eight-pointed rosette: sixteen vertices alternating between the outer radius
-/// and an inner radius, so the points read as a star rather than a polygon.
-Path _rosettePath(Offset centre, double radius, double innerFactor) {
-  final Path path = Path();
-  for (int i = 0; i < 16; i++) {
-    final double angle = pi / 8 * i - pi / 2;
-    final double r = i.isOdd ? radius * innerFactor : radius;
-    final Offset point = Offset(
-      centre.dx + cos(angle) * r,
-      centre.dy + sin(angle) * r,
-    );
-    if (i == 0) {
-      path.moveTo(point.dx, point.dy);
-    } else {
-      path.lineTo(point.dx, point.dy);
-    }
-  }
-  return path..close();
-}
-
-/// Small filled rosette used as the centre of the basmala divider.
-class _StarMarkPainter extends CustomPainter {
-  const _StarMarkPainter({required this.color});
-
-  final Color color;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    canvas.drawPath(
-      _rosettePath(size.center(Offset.zero), size.width / 2, 0.5),
-      Paint()
-        ..color = color
-        ..isAntiAlias = true,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _StarMarkPainter oldDelegate) {
-    return color != oldDelegate.color;
-  }
-}
-
-/// Gold frame for the intro card: an outer rule, a fainter inner rule, and a
-/// rosette on each corner where the rules meet.
-class _SurahFramePainter extends CustomPainter {
-  const _SurahFramePainter({required this.gold});
-
-  final Color gold;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final Rect bounds = Offset.zero & size;
-    final Shader shader = LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: <Color>[
-        Color.lerp(gold, Colors.white, 0.35)!,
-        gold,
-        Color.lerp(gold, Colors.black, 0.3)!,
-      ],
-    ).createShader(bounds);
-
-    final Paint outerRule = Paint()
-      ..shader = shader
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 1.4
-      ..isAntiAlias = true;
-    final Paint innerRule = Paint()
-      ..shader = shader
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.7
-      ..isAntiAlias = true;
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(bounds.deflate(7.5), const Radius.circular(13)),
-      outerRule,
-    );
-    canvas.drawRRect(
-      RRect.fromRectAndRadius(bounds.deflate(13.5), const Radius.circular(9)),
-      innerRule,
-    );
-
-    final Paint rosette = Paint()
-      ..shader = shader
-      ..isAntiAlias = true;
-    for (final Offset corner in <Offset>[
-      Offset(7.5, 7.5),
-      Offset(size.width - 7.5, 7.5),
-      Offset(7.5, size.height - 7.5),
-      Offset(size.width - 7.5, size.height - 7.5),
-    ]) {
-      canvas.drawPath(_rosettePath(corner, 9, 0.55), rosette);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SurahFramePainter oldDelegate) {
-    return gold != oldDelegate.gold;
-  }
 }

@@ -9,6 +9,30 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'Aktifkan penanda awal juz dan akhir rukuk secara terpisah di kedua tampilan baca.';
+
+  @override
+  String get releaseSurahOpening => 'Awal surah';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'Di layar kecil, basmalah ditampilkan dalam dua frasa.';
+
+  @override
+  String get releaseDuaMarks =>
+      'Baca doa berbahasa Arab dengan harakat dan cari dengan atau tanpa harakat.';
+
+  @override
+  String get juzStarts => 'Awal juz';
+
+  @override
+  String get rukuEnds => 'Akhir rukuk';
+
+  @override
+  String get endOfRuku => 'Akhir rukuk';
+
+  @override
   String get zakatSimple => 'Sederhana';
 
   @override

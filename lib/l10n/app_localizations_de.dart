@@ -9,6 +9,30 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'Aktiviere die Markierungen für Dschuz-Anfänge und Ruku-Enden in beiden Leseansichten einzeln.';
+
+  @override
+  String get releaseSurahOpening => 'Surenanfänge';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'Auf kleinen Bildschirmen erscheint die Basmala in zwei Wortgruppen.';
+
+  @override
+  String get releaseDuaMarks =>
+      'Lies arabische Bittgebete mit Vokalzeichen und suche mit oder ohne diese Zeichen.';
+
+  @override
+  String get juzStarts => 'Dschuz-Anfänge';
+
+  @override
+  String get rukuEnds => 'Ruku-Enden';
+
+  @override
+  String get endOfRuku => 'Ende des Ruku';
+
+  @override
   String get zakatSimple => 'Einfach';
 
   @override

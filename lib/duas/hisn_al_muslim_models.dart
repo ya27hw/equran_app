@@ -1,3 +1,4 @@
+import 'package:equran/utils/quran_text.dart' show removeArabicDiacritics;
 import 'package:equran/duas/hisn_category_translations.dart';
 import 'package:flutter/material.dart';
 
@@ -205,7 +206,9 @@ class DuaEntry {
   }
 
   bool matches(String normalizedQuery) {
-    return text.toLowerCase().contains(normalizedQuery) ||
+    final query = removeArabicDiacritics(normalizedQuery);
+    return (query.isNotEmpty &&
+            removeArabicDiacritics(text.toLowerCase()).contains(query)) ||
         (reference?.toLowerCase().contains(normalizedQuery) ?? false) ||
         (translation?.toLowerCase().contains(normalizedQuery) ?? false) ||
         (transliteration?.toLowerCase().contains(normalizedQuery) ?? false) ||

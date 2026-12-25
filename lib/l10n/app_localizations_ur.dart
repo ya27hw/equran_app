@@ -9,6 +9,30 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'دونوں طرز مطالعہ میں پارے کے آغاز اور رکوع کے اختتام کی نشانیاں الگ الگ فعال کریں۔';
+
+  @override
+  String get releaseSurahOpening => 'سورتوں کا آغاز';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'چھوٹی اسکرین پر بسم اللہ دو متوازن سطروں میں نظر آتی ہے۔';
+
+  @override
+  String get releaseDuaMarks =>
+      'دعائیں اعراب کے ساتھ پڑھیں اور اعراب کے ساتھ یا ان کے بغیر تلاش کریں۔';
+
+  @override
+  String get juzStarts => 'پاروں کا آغاز';
+
+  @override
+  String get rukuEnds => 'رکوع کے اختتام';
+
+  @override
+  String get endOfRuku => 'رکوع کا اختتام';
+
+  @override
   String get zakatSimple => 'آسان';
 
   @override

@@ -1,3 +1,4 @@
+import 'package:equran/duas/widgets/dua_text.dart';
 import 'package:equran/utils/text_direction.dart';
 import 'package:equran/backend/dua_favourites_db.dart';
 import 'package:equran/backend/settings_db.dart';
@@ -97,8 +98,8 @@ class DuaCard extends StatelessWidget {
                         isFavourite: isFavourite,
                       ),
                       const SizedBox(height: 18),
-                      Text(
-                        dua.text,
+                      Text.rich(
+                        duaTextSpan(dua.text),
                         textDirection: TextDirection.rtl,
                         textAlign: TextAlign.justify,
                         style: TextStyle(

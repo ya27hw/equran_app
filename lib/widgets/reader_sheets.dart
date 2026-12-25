@@ -153,6 +153,10 @@ class ReadingOptionsSheet extends StatelessWidget {
     required this.verse,
     required this.translationEnabled,
     required this.transliterationEnabled,
+    required this.juzStartsEnabled,
+    required this.onJuzStartsChanged,
+    required this.rukuEndsEnabled,
+    required this.onRukuEndsChanged,
     required this.cardViewEnabled,
     required this.onTranslationChanged,
     required this.onTransliterationChanged,
@@ -168,6 +172,10 @@ class ReadingOptionsSheet extends StatelessWidget {
   final int verse;
   final bool translationEnabled;
   final bool transliterationEnabled;
+  final bool juzStartsEnabled;
+  final ValueChanged<bool> onJuzStartsChanged;
+  final bool rukuEndsEnabled;
+  final ValueChanged<bool> onRukuEndsChanged;
   final bool cardViewEnabled;
   final ValueChanged<bool> onTranslationChanged;
   final ValueChanged<bool> onTransliterationChanged;
@@ -219,6 +227,18 @@ class ReadingOptionsSheet extends StatelessWidget {
               subtitle: l.readOneAyahPerCard,
               value: cardViewEnabled,
               onChanged: onCardViewChanged,
+            ),
+            ReaderSwitchRow(
+              leading: const Icon(Icons.bookmark_border),
+              title: l.juzStarts,
+              value: juzStartsEnabled,
+              onChanged: onJuzStartsChanged,
+            ),
+            ReaderSwitchRow(
+              leading: const Icon(Icons.format_list_numbered),
+              title: l.rukuEnds,
+              value: rukuEndsEnabled,
+              onChanged: onRukuEndsChanged,
             ),
             if (translationEnabled)
               ReaderOptionRow(

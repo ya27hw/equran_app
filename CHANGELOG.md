@@ -1,5 +1,13 @@
 # Changelog
 
+## 4.1.0 (build 112)
+
+- **Follow juz and ruku boundaries.** Open a surah and go to Reading options. Turn on Juz starts, Ruku endings, or both. Each option starts off and works in card and continuous reading views.
+- **Read the opening more comfortably.** The surah title has more room above the divider. On narrow screens, the Bismillah wraps in two phrases.
+- **Read duas with vowel marks.** Hisn al-Muslim now includes more Arabic pronunciation marks and corrected transcriptions. You can still search without typing the marks.
+
+This update also corrects the start of juz 11 to At-Tawbah 9:93. Ruku endings follow the 556 sections in [Tanzil’s Quran metadata v1.0, © 2008–2009 Tanzil.info, CC BY](https://tanzil.net/res/text/metadata/quran-data.xml). Arabic supplications were compared with [Hisn Muslim](https://www.hisnmuslim.com/api/ar/husn_ar.json) and supplemented with editorial vowel marks. The readings have not had an independent scholarly review.
+
 ## 4.0.1 (build 111)
 
 **Zakat now opens in Simple mode.** Choose your currency and enter the cash and bank savings you have on your annual Zakat date, including what you saved from your salary. You can enter eligible debts separately. The calculator shows your net savings, the chosen minimum threshold (nisab) and the estimated amount due.

@@ -1,4 +1,11 @@
 {
+  "releaseReaderMarkers": "يمكنك تفعيل بدايات الأجزاء ونهايات الركوعات كلًّا على حدة في نمطي القراءة.",
+  "releaseSurahOpening": "بدايات السور",
+  "releaseBasmalaWrap": "تُعرض البسملة على سطرين متوازنين في الشاشات الصغيرة.",
+  "releaseDuaMarks": "اقرأ الأدعية بالتشكيل وابحث عنها بالتشكيل أو بدونه.",
+  "juzStarts": "بدايات الأجزاء",
+  "rukuEnds": "نهايات الركوعات",
+  "endOfRuku": "نهاية الركوع",
   "zakatSimple": "مبسّط",
   "zakatAdvanced": "متقدم",
   "zakatSavings": "النقد والمدخرات",

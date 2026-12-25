@@ -1,4 +1,11 @@
 {
+  "releaseReaderMarkers": "Aktifkan penanda awal juz dan akhir rukuk secara terpisah di kedua tampilan baca.",
+  "releaseSurahOpening": "Awal surah",
+  "releaseBasmalaWrap": "Di layar kecil, basmalah ditampilkan dalam dua frasa.",
+  "releaseDuaMarks": "Baca doa berbahasa Arab dengan harakat dan cari dengan atau tanpa harakat.",
+  "juzStarts": "Awal juz",
+  "rukuEnds": "Akhir rukuk",
+  "endOfRuku": "Akhir rukuk",
   "zakatSimple": "Sederhana",
   "zakatAdvanced": "Lanjutan",
   "zakatSavings": "Tunai dan tabungan",

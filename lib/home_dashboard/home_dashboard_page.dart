@@ -1,3 +1,4 @@
+import 'package:equran/duas/widgets/dua_text.dart';
 import 'package:equran/utils/text_direction.dart';
 import 'package:equran/zakat/zakat_page.dart';
 import 'package:equran/widgets/common/equran_asset_image.dart';
@@ -1751,8 +1752,8 @@ class _DailyDuaPreviewState extends State<_DailyDuaPreview> {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(
-                    dua.text,
+                  Text.rich(
+                    duaTextSpan(dua.text),
                     textDirection: TextDirection.rtl,
                     textAlign: TextAlign.center,
                     maxLines: 3,

@@ -9,6 +9,30 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'Her iki okuma görünümünde de cüz başlangıçlarını ve rükû bitişlerini ayrı ayrı açabilirsiniz.';
+
+  @override
+  String get releaseSurahOpening => 'Sure başlangıçları';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'Besmele küçük ekranlarda iki anlamlı bölüme ayrılır.';
+
+  @override
+  String get releaseDuaMarks =>
+      'Arapça duaları harekeli okuyabilir, harekeli veya harekesiz arayabilirsiniz.';
+
+  @override
+  String get juzStarts => 'Cüz başlangıçları';
+
+  @override
+  String get rukuEnds => 'Rükû bitişleri';
+
+  @override
+  String get endOfRuku => 'Rükû sonu';
+
+  @override
   String get zakatSimple => 'Basit';
 
   @override
