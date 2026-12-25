@@ -9,6 +9,15 @@ class AppLocalizationsBn extends AppLocalizations {
   AppLocalizationsBn([String locale = 'bn']) : super(locale);
 
   @override
+  String get juzStarts => 'পারার শুরু';
+
+  @override
+  String get rukuEnds => 'রুকুর শেষ';
+
+  @override
+  String get endOfRuku => 'রুকু শেষ';
+
+  @override
   String get zakatSimple => 'সহজ';
 
   @override

@@ -9,6 +9,15 @@ class AppLocalizationsDe extends AppLocalizations {
   AppLocalizationsDe([String locale = 'de']) : super(locale);
 
   @override
+  String get juzStarts => 'Dschuz-Anfänge';
+
+  @override
+  String get rukuEnds => 'Ruku-Enden';
+
+  @override
+  String get endOfRuku => 'Ende des Ruku';
+
+  @override
   String get zakatSimple => 'Einfach';
 
   @override

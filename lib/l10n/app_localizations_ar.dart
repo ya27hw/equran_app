@@ -9,6 +9,15 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get juzStarts => 'بدايات الأجزاء';
+
+  @override
+  String get rukuEnds => 'نهايات الركوعات';
+
+  @override
+  String get endOfRuku => 'نهاية الركوع';
+
+  @override
   String get zakatSimple => 'مبسّط';
 
   @override

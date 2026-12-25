@@ -9,6 +9,15 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get juzStarts => 'Juz starts';
+
+  @override
+  String get rukuEnds => 'Ruku endings';
+
+  @override
+  String get endOfRuku => 'End of ruku';
+
+  @override
   String get zakatSimple => 'Simple';
 
   @override

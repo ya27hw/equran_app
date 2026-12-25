@@ -9,6 +9,15 @@ class AppLocalizationsTr extends AppLocalizations {
   AppLocalizationsTr([String locale = 'tr']) : super(locale);
 
   @override
+  String get juzStarts => 'Cüz başlangıçları';
+
+  @override
+  String get rukuEnds => 'Rükû bitişleri';
+
+  @override
+  String get endOfRuku => 'Rükû sonu';
+
+  @override
   String get zakatSimple => 'Basit';
 
   @override

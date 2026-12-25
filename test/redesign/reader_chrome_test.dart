@@ -110,6 +110,10 @@ void main() {
     verse: 142,
     translationEnabled: translation,
     transliterationEnabled: transliteration,
+    juzStartsEnabled: false,
+    onJuzStartsChanged: (v) => log.add('juzStarts:$v'),
+    rukuEndsEnabled: false,
+    onRukuEndsChanged: (v) => log.add('rukuEnds:$v'),
     cardViewEnabled: cardView,
     onTranslationChanged: (v) => log.add('translation:$v'),
     onTransliterationChanged: (v) => log.add('transliteration:$v'),
@@ -493,6 +497,8 @@ void main() {
       await tap(l.translation);
       await tap(l.transliterationOption);
       await tap(l.cardViewOption);
+      await tap(l.juzStarts);
+      await tap(l.rukuEnds);
       await tap(l.translationLanguage);
       await tap(l.tafsirSources);
       await tap(l.shareCurrentAyah);
@@ -501,6 +507,8 @@ void main() {
         'translation:false',
         'transliteration:true',
         'cardView:false',
+        'juzStarts:true',
+        'rukuEnds:true',
         'language',
         'tafsir',
         'share',
@@ -516,7 +524,7 @@ void main() {
 
     testWidgets('switches are reachable as switches', (tester) async {
       await pump(tester, (_) => readingOptions([]), height: 1100);
-      expect(find.byType(Switch), findsNWidgets(3));
+      expect(find.byType(Switch), findsNWidgets(5));
     });
 
     testWidgets('go to ayah submits from the button and the keyboard', (

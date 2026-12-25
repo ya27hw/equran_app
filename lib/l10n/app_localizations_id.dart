@@ -9,6 +9,15 @@ class AppLocalizationsId extends AppLocalizations {
   AppLocalizationsId([String locale = 'id']) : super(locale);
 
   @override
+  String get juzStarts => 'Awal juz';
+
+  @override
+  String get rukuEnds => 'Akhir rukuk';
+
+  @override
+  String get endOfRuku => 'Akhir rukuk';
+
+  @override
   String get zakatSimple => 'Sederhana';
 
   @override

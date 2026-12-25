@@ -2,6 +2,8 @@ import 'package:equran/backend/settings_db.dart';
 import 'package:flutter/foundation.dart';
 
 enum RoadmapFeature {
+  juzStarts('juzStartsEnabled'),
+  rukuEnds('rukuEndsEnabled'),
   memoryMap('memoryMapEnabled'),
   memoryTwin('memoryTwinEnabled'),
   quranConstellations('quranConstellationsEnabled'),
@@ -18,6 +20,8 @@ enum RoadmapFeature {
 @immutable
 class FeatureFlags {
   const FeatureFlags({
+    this.juzStartsEnabled = false,
+    this.rukuEndsEnabled = false,
     this.memoryMapEnabled = false,
     this.memoryTwinEnabled = false,
     this.quranConstellationsEnabled = false,
@@ -26,6 +30,8 @@ class FeatureFlags {
     this.journeyCapsulesEnabled = false,
   });
 
+  final bool juzStartsEnabled;
+  final bool rukuEndsEnabled;
   final bool memoryMapEnabled;
   final bool memoryTwinEnabled;
   final bool quranConstellationsEnabled;
@@ -35,6 +41,8 @@ class FeatureFlags {
 
   bool isEnabled(RoadmapFeature feature) {
     return switch (feature) {
+      RoadmapFeature.juzStarts => juzStartsEnabled,
+      RoadmapFeature.rukuEnds => rukuEndsEnabled,
       RoadmapFeature.memoryMap => memoryMapEnabled,
       RoadmapFeature.memoryTwin => memoryTwinEnabled,
       RoadmapFeature.quranConstellations => quranConstellationsEnabled,
@@ -52,6 +60,8 @@ class FeatureFlags {
   static FeatureFlags fromMap(Map<Object?, Object?> values) {
     bool value(RoadmapFeature feature) => values[feature.storageKey] == true;
     return FeatureFlags(
+      juzStartsEnabled: value(RoadmapFeature.juzStarts),
+      rukuEndsEnabled: value(RoadmapFeature.rukuEnds),
       memoryMapEnabled: value(RoadmapFeature.memoryMap),
       memoryTwinEnabled: value(RoadmapFeature.memoryTwin),
       quranConstellationsEnabled: value(RoadmapFeature.quranConstellations),
@@ -62,6 +72,8 @@ class FeatureFlags {
   }
 
   FeatureFlags copyWith({
+    bool? juzStartsEnabled,
+    bool? rukuEndsEnabled,
     bool? memoryMapEnabled,
     bool? memoryTwinEnabled,
     bool? quranConstellationsEnabled,
@@ -70,6 +82,8 @@ class FeatureFlags {
     bool? journeyCapsulesEnabled,
   }) {
     return FeatureFlags(
+      juzStartsEnabled: juzStartsEnabled ?? this.juzStartsEnabled,
+      rukuEndsEnabled: rukuEndsEnabled ?? this.rukuEndsEnabled,
       memoryMapEnabled: memoryMapEnabled ?? this.memoryMapEnabled,
       memoryTwinEnabled: memoryTwinEnabled ?? this.memoryTwinEnabled,
       quranConstellationsEnabled:
@@ -108,6 +122,8 @@ class FeatureFlagStore extends ValueNotifier<FeatureFlags> {
   Future<void> setEnabled(RoadmapFeature feature, bool enabled) async {
     await _settings.put(feature.storageKey, enabled);
     value = switch (feature) {
+      RoadmapFeature.juzStarts => value.copyWith(juzStartsEnabled: enabled),
+      RoadmapFeature.rukuEnds => value.copyWith(rukuEndsEnabled: enabled),
       RoadmapFeature.memoryMap => value.copyWith(memoryMapEnabled: enabled),
       RoadmapFeature.memoryTwin => value.copyWith(memoryTwinEnabled: enabled),
       RoadmapFeature.quranConstellations => value.copyWith(

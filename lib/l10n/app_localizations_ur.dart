@@ -9,6 +9,15 @@ class AppLocalizationsUr extends AppLocalizations {
   AppLocalizationsUr([String locale = 'ur']) : super(locale);
 
   @override
+  String get juzStarts => 'پاروں کا آغاز';
+
+  @override
+  String get rukuEnds => 'رکوع کے اختتام';
+
+  @override
+  String get endOfRuku => 'رکوع کا اختتام';
+
+  @override
   String get zakatSimple => 'آسان';
 
   @override

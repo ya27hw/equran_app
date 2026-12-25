@@ -9,6 +9,15 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get juzStarts => 'آغاز جزء‌ها';
+
+  @override
+  String get rukuEnds => 'پایان رکوع‌ها';
+
+  @override
+  String get endOfRuku => 'پایان رکوع';
+
+  @override
   String get zakatSimple => 'ساده';
 
   @override

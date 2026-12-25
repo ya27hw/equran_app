@@ -1,4 +1,7 @@
 {
+  "juzStarts": "卷首标记",
+  "rukuEnds": "段末标记",
+  "endOfRuku": "段末",
   "zakatSimple": "简易",
   "zakatAdvanced": "高级",
   "zakatSavings": "现金和储蓄",

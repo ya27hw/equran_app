@@ -1,3 +1,5 @@
+import 'package:equran/backend/feature_flags.dart';
+import 'package:equran/utils/reader_boundaries.dart';
 import 'package:equran/utils/resource_labels.dart';
 import 'dart:async';
 import 'dart:io';
@@ -72,7 +74,6 @@ import 'package:equran/widgets/library.dart'
     show
         AppSelectionOption,
         ReadQuranCard,
-        readQuranCardHorizontalMarginForWidth,
         ReadPlayerMiniBar,
         ReadPlayerMiniContent,
         ReadVersePlayerBar,
@@ -549,11 +550,11 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   List<int>? _verseTextCumulativeLengths;
   int _verseTextTotalLength = 0;
   String? _inlineSurahTextCache;
-  // Chapter-scoped QPC verse segments: the inline surah span rebuilds on
+  // Chapter-scoped verse segments: the inline surah span rebuilds on
   // every playback tick, so cache the per-verse strings instead of redoing
   // a Hive read + map lookup + interpolation per verse per build.
-  int? _qpcSegmentChapter;
-  List<String>? _qpcInlineSegmentCache;
+  int? _segmentChapter;
+  List<String>? _inlineSegmentCache;
   // Coalesces font-load completions into a single post-frame rebuild
   // instead of one full-page setState per loaded page.
   bool _fontsRefreshScheduled = false;
@@ -584,9 +585,26 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   List<String> _chapterTransliterations = const <String>[];
   final WordByWordService _wordByWord = WordByWordService.instance;
 
+  final _flags = FeatureFlagStore();
+  late AppLocalizations _markerLabels;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final labels = AppLocalizations.of(context)!;
+    if (_inlineSurahTextCache != null && labels != _markerLabels) {
+      _clearVerseTextMetrics();
+    }
+    _markerLabels = labels;
+  }
+
+  void _markersChanged() => setState(_clearVerseTextMetrics);
+
   @override
   void initState() {
     super.initState();
+    unawaited(_flags.load());
+    _flags.addListener(_markersChanged);
     WidgetsBinding.instance.addObserver(this);
     _viewMode = SettingsDB().get("viewMode", defaultValue: true);
     _textSettingsSubscription = SettingsDB().box.watch().listen((event) {
@@ -626,6 +644,7 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    _flags.dispose();
     WidgetsBinding.instance.removeObserver(this);
     unawaited(_textSettingsSubscription?.cancel());
     _wordByWord.removeListener(_onWordByWordChanged);
@@ -1549,7 +1568,10 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     for (int verse = 1; verse <= _totalVerses; verse++) {
       final String segment = _inlineVerseTextSegment(verse);
       buffer.write(segment);
-      total += segment.length;
+      total +=
+          segment.length +
+          _markerPrefix(verse).length +
+          _markerSuffix(verse).length;
       lengths.add(total);
     }
 
@@ -1563,8 +1585,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     _verseTextCumulativeLengths = null;
     _verseTextTotalLength = 0;
     _inlineSurahTextCache = null;
-    _qpcSegmentChapter = null;
-    _qpcInlineSegmentCache = null;
+    _segmentChapter = null;
+    _inlineSegmentCache = null;
   }
 
   Future<void> _loadChapterTransliterations() async {
@@ -1818,6 +1840,28 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     return low.clamp(1, _totalVerses).toInt();
   }
 
+  String _markerPrefix(int verse) {
+    if (!_flags.value.juzStartsEnabled) return '';
+    final number = startingJuz(_currentChapter, verse);
+    return number == null ? '' : '〔${_markerLabels.juzNumber(number)}〕 ';
+  }
+
+  String _markerSuffix(int verse) =>
+      _flags.value.rukuEndsEnabled && endsRuku(_currentChapter, verse)
+      ? '〔ع · ${_markerLabels.endOfRuku}〕  '
+      : '';
+
+  Widget _cardMarker(String label) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
+    child: Text(
+      label.trim(),
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.titleSmall?.copyWith(
+        color: Theme.of(context).colorScheme.primary,
+      ),
+    ),
+  );
+
   String _inlineVerseTextSegment(int verse) {
     return inlineQuranVerseSegment(_currentChapter, verse);
   }
@@ -1826,14 +1870,14 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
     return quranVerseText(chapter, verse);
   }
 
-  /// Chapter-scoped QPC verse segments backing the inline surah span.
+  /// Chapter-scoped verse segments backing the inline surah span.
   /// Invalidated with the other verse-text metrics on chapter change.
-  List<String> _qpcInlineSegments() {
+  List<String> _inlineSegments() {
     final int chapter = _currentChapter;
     final int total = _totalVerses;
-    List<String>? cached = _qpcInlineSegmentCache;
+    List<String>? cached = _inlineSegmentCache;
     if (cached != null &&
-        _qpcSegmentChapter == chapter &&
+        _segmentChapter == chapter &&
         cached.length == total) {
       return cached;
     }
@@ -1842,8 +1886,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
       (int index) => _inlineVerseTextSegment(index + 1),
       growable: false,
     );
-    _qpcSegmentChapter = chapter;
-    _qpcInlineSegmentCache = cached;
+    _segmentChapter = chapter;
+    _inlineSegmentCache = cached;
     return cached;
   }
 
@@ -2020,7 +2064,21 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         SettingsDB().get("viewMode", defaultValue: true) ==
                         true;
 
+                    Future<void> toggle(
+                      RoadmapFeature feature,
+                      bool enabled,
+                    ) async {
+                      await _flags.setEnabled(feature, enabled);
+                      if (context.mounted) setSheetState(() {});
+                    }
+
                     return ReadingOptionsSheet(
+                      juzStartsEnabled: _flags.value.juzStartsEnabled,
+                      rukuEndsEnabled: _flags.value.rukuEndsEnabled,
+                      onJuzStartsChanged: (enabled) =>
+                          toggle(RoadmapFeature.juzStarts, enabled),
+                      onRukuEndsChanged: (enabled) =>
+                          toggle(RoadmapFeature.rukuEnds, enabled),
                       scrollController: scrollController,
                       surahName: surahName,
                       verse: _currentVerse,
@@ -6821,6 +6879,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                   children: [
                     _buildProgressBar(marginValue),
                     if (_currentVerse == 1) _buildSurahIntroCard(),
+                    if (_markerPrefix(_currentVerse).isNotEmpty)
+                      _cardMarker(_markerPrefix(_currentVerse)),
                     SizedBox(
                       width: MediaQuery.of(context).size.width,
                       child: RepaintBoundary(
@@ -6910,6 +6970,8 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
                         ),
                       ),
                     ),
+                    if (_markerSuffix(_currentVerse).isNotEmpty)
+                      _cardMarker(_markerSuffix(_currentVerse)),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 260),
                       curve: Curves.easeOutCubic,
@@ -7027,21 +7089,32 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
   }
 
   TextSpan _buildInlineSurahTextSpan(double fontSize, ColorScheme colorScheme) {
-    if (SettingsDB().quranScriptStyle == 'qpc-v4') {
+    final marked =
+        _flags.value.juzStartsEnabled || _flags.value.rukuEndsEnabled;
+    final markerStyle = Theme.of(context).textTheme.labelLarge!.copyWith(
+      color: colorScheme.onSecondaryContainer,
+      backgroundColor: colorScheme.secondaryContainer,
+      fontSize: fontSize * 0.6,
+      height: 1.8,
+    );
+    final qpc = SettingsDB().quranScriptStyle == 'qpc-v4';
+    if (qpc || marked) {
       // Hoisted out of the per-verse loop: one theme-brightness read
       // replaces N Hive settings reads, one style object per page replaces
       // N TextStyle allocations, and verse strings come from the
       // chapter-scoped cache.
       final bool darkMode = Theme.of(context).brightness == Brightness.dark;
-      final List<String> segments = _qpcInlineSegments();
+      final List<String> segments = _inlineSegments();
       final int? highlightedVerse = _selectedInlineVerse ?? _playingVerse;
       final Map<int, TextStyle> styleForPage = <int, TextStyle>{};
       TextStyle styleFor(int page, bool highlighted) {
         final TextStyle base = styleForPage[page] ??= TextStyle(
-          fontFamily: EquranTextStyles.qpcV4FontFamilyForPage(
-            page,
-            darkMode: darkMode,
-          ),
+          fontFamily: qpc
+              ? EquranTextStyles.qpcV4FontFamilyForPage(
+                  page,
+                  darkMode: darkMode,
+                )
+              : EquranTextStyles.activeFontFamily,
           fontFamilyFallback: const <String>['UthmanicHafs'],
           height: 1.8,
           fontSize: fontSize,
@@ -7052,18 +7125,23 @@ class _ReadPageState extends State<ReadPage> with WidgetsBindingObserver {
 
       final List<InlineSpan> children = <InlineSpan>[];
       for (int verse = 1; verse <= _totalVerses; verse++) {
-        final int page = EquranTextStyles.qpcV4PageNumber(
-          _currentChapter,
-          verse,
-        );
+        final page = qpc
+            ? EquranTextStyles.qpcV4PageNumber(_currentChapter, verse)
+            : 0;
+        final prefix = _markerPrefix(verse);
+        final suffix = _markerSuffix(verse);
+        if (prefix.isNotEmpty) {
+          children.add(TextSpan(text: prefix, style: markerStyle));
+        }
         children.add(
           TextSpan(
-            text: verse - 1 < segments.length
-                ? segments[verse - 1]
-                : _inlineVerseTextSegment(verse),
+            text: segments[verse - 1],
             style: styleFor(page, highlightedVerse == verse),
           ),
         );
+        if (suffix.isNotEmpty) {
+          children.add(TextSpan(text: suffix, style: markerStyle));
+        }
       }
       return TextSpan(children: children);
     }

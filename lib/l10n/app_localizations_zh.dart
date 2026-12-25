@@ -9,6 +9,15 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get juzStarts => '卷首标记';
+
+  @override
+  String get rukuEnds => '段末标记';
+
+  @override
+  String get endOfRuku => '段末';
+
+  @override
   String get zakatSimple => '简易';
 
   @override

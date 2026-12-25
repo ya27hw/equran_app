@@ -112,6 +112,24 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @juzStarts.
+  ///
+  /// In en, this message translates to:
+  /// **'Juz starts'**
+  String get juzStarts;
+
+  /// No description provided for @rukuEnds.
+  ///
+  /// In en, this message translates to:
+  /// **'Ruku endings'**
+  String get rukuEnds;
+
+  /// No description provided for @endOfRuku.
+  ///
+  /// In en, this message translates to:
+  /// **'End of ruku'**
+  String get endOfRuku;
+
   /// No description provided for @zakatSimple.
   ///
   /// In en, this message translates to:
