@@ -9,6 +9,21 @@ class AppLocalizationsEn extends AppLocalizations {
   AppLocalizationsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'Turn on juz starts and ruku endings separately in either reading view.';
+
+  @override
+  String get releaseSurahOpening => 'Surah openings';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'On small screens the Bismillah wraps in two phrases.';
+
+  @override
+  String get releaseDuaMarks =>
+      'Read Arabic duas with vowel marks and search with or without them.';
+
+  @override
   String get juzStarts => 'Juz starts';
 
   @override

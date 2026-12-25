@@ -1,4 +1,8 @@
 {
+  "releaseReaderMarkers": "Turn on juz starts and ruku endings separately in either reading view.",
+  "releaseSurahOpening": "Surah openings",
+  "releaseBasmalaWrap": "On small screens the Bismillah wraps in two phrases.",
+  "releaseDuaMarks": "Read Arabic duas with vowel marks and search with or without them.",
   "juzStarts": "Juz starts",
   "rukuEnds": "Ruku endings",
   "endOfRuku": "End of ruku",

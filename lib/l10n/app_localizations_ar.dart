@@ -9,6 +9,21 @@ class AppLocalizationsAr extends AppLocalizations {
   AppLocalizationsAr([String locale = 'ar']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'يمكنك تفعيل بدايات الأجزاء ونهايات الركوعات كلًّا على حدة في نمطي القراءة.';
+
+  @override
+  String get releaseSurahOpening => 'بدايات السور';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'تُعرض البسملة على سطرين متوازنين في الشاشات الصغيرة.';
+
+  @override
+  String get releaseDuaMarks =>
+      'اقرأ الأدعية بالتشكيل وابحث عنها بالتشكيل أو بدونه.';
+
+  @override
   String get juzStarts => 'بدايات الأجزاء';
 
   @override

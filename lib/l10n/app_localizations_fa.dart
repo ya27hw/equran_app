@@ -9,6 +9,21 @@ class AppLocalizationsFa extends AppLocalizations {
   AppLocalizationsFa([String locale = 'fa']) : super(locale);
 
   @override
+  String get releaseReaderMarkers =>
+      'در هر دو حالت مطالعه، نمایش آغاز جزء و پایان رکوع را جداگانه فعال کنید.';
+
+  @override
+  String get releaseSurahOpening => 'آغاز سوره‌ها';
+
+  @override
+  String get releaseBasmalaWrap =>
+      'در صفحه‌های کوچک، بسم‌الله در دو عبارت نمایش داده می‌شود.';
+
+  @override
+  String get releaseDuaMarks =>
+      'دعاها را با اعراب بخوانید و با یا بدون اعراب جستجو کنید.';
+
+  @override
   String get juzStarts => 'آغاز جزء‌ها';
 
   @override

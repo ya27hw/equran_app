@@ -1,4 +1,8 @@
 {
+  "releaseReaderMarkers": "Her iki okuma görünümünde de cüz başlangıçlarını ve rükû bitişlerini ayrı ayrı açabilirsiniz.",
+  "releaseSurahOpening": "Sure başlangıçları",
+  "releaseBasmalaWrap": "Besmele küçük ekranlarda iki anlamlı bölüme ayrılır.",
+  "releaseDuaMarks": "Arapça duaları harekeli okuyabilir, harekeli veya harekesiz arayabilirsiniz.",
   "juzStarts": "Cüz başlangıçları",
   "rukuEnds": "Rükû bitişleri",
   "endOfRuku": "Rükû sonu",

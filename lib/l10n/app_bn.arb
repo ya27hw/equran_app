@@ -1,4 +1,8 @@
 {
+  "releaseReaderMarkers": "দুই পাঠ মোডেই পারার শুরু ও রুকুর শেষ আলাদাভাবে চালু করুন।",
+  "releaseSurahOpening": "সূরার শুরু",
+  "releaseBasmalaWrap": "ছোট পর্দায় বিসমিল্লাহ দুটি অংশে দেখানো হয়।",
+  "releaseDuaMarks": "হরকতসহ আরবি দোয়া পড়ুন এবং হরকতসহ বা ছাড়া খুঁজুন।",
   "juzStarts": "পারার শুরু",
   "rukuEnds": "রুকুর শেষ",
   "endOfRuku": "রুকু শেষ",

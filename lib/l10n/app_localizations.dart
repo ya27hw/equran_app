@@ -112,6 +112,30 @@ abstract class AppLocalizations {
     Locale('zh'),
   ];
 
+  /// No description provided for @releaseReaderMarkers.
+  ///
+  /// In en, this message translates to:
+  /// **'Turn on juz starts and ruku endings separately in either reading view.'**
+  String get releaseReaderMarkers;
+
+  /// No description provided for @releaseSurahOpening.
+  ///
+  /// In en, this message translates to:
+  /// **'Surah openings'**
+  String get releaseSurahOpening;
+
+  /// No description provided for @releaseBasmalaWrap.
+  ///
+  /// In en, this message translates to:
+  /// **'On small screens the Bismillah wraps in two phrases.'**
+  String get releaseBasmalaWrap;
+
+  /// No description provided for @releaseDuaMarks.
+  ///
+  /// In en, this message translates to:
+  /// **'Read Arabic duas with vowel marks and search with or without them.'**
+  String get releaseDuaMarks;
+
   /// No description provided for @juzStarts.
   ///
   /// In en, this message translates to:

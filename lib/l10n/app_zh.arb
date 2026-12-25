@@ -1,4 +1,8 @@
 {
+  "releaseReaderMarkers": "两种阅读模式都可以分别开启卷首和段末标记。",
+  "releaseSurahOpening": "章首排版",
+  "releaseBasmalaWrap": "在小屏幕上，开篇诵词按短语分为两行。",
+  "releaseDuaMarks": "阿拉伯语祈祷文已添加元音符号，搜索时可省略这些符号。",
   "juzStarts": "卷首标记",
   "rukuEnds": "段末标记",
   "endOfRuku": "段末",

@@ -9,6 +9,18 @@ class AppLocalizationsZh extends AppLocalizations {
   AppLocalizationsZh([String locale = 'zh']) : super(locale);
 
   @override
+  String get releaseReaderMarkers => '两种阅读模式都可以分别开启卷首和段末标记。';
+
+  @override
+  String get releaseSurahOpening => '章首排版';
+
+  @override
+  String get releaseBasmalaWrap => '在小屏幕上，开篇诵词按短语分为两行。';
+
+  @override
+  String get releaseDuaMarks => '阿拉伯语祈祷文已添加元音符号，搜索时可省略这些符号。';
+
+  @override
   String get juzStarts => '卷首标记';
 
   @override

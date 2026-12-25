@@ -1,4 +1,8 @@
 {
+  "releaseReaderMarkers": "Aktiviere die Markierungen für Dschuz-Anfänge und Ruku-Enden in beiden Leseansichten einzeln.",
+  "releaseSurahOpening": "Surenanfänge",
+  "releaseBasmalaWrap": "Auf kleinen Bildschirmen erscheint die Basmala in zwei Wortgruppen.",
+  "releaseDuaMarks": "Lies arabische Bittgebete mit Vokalzeichen und suche mit oder ohne diese Zeichen.",
   "juzStarts": "Dschuz-Anfänge",
   "rukuEnds": "Ruku-Enden",
   "endOfRuku": "Ende des Ruku",
