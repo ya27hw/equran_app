@@ -16,7 +16,7 @@ bool endsRuku(int chapter, int verse) =>
     _rukuEnds[chapter]?.contains(verse) ?? false;
 
 // Derived from Tanzil Quran metadata v1.0, © 2008–2009 Tanzil.info (CC BY).
-// https://tanzil.net/res/text/metadata/quran-data.xml
+// Source link and attribution in docs/releases/4.1.0.md. No runtime requests.
 // The printed ع follows the last ayah of each section. Convert each next
 // start to the preceding ayah and include the final ayah of every surah.
 const Map<int, Set<int>> _rukuEnds = {
